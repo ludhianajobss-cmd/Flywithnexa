@@ -1,54 +1,138 @@
 // ============================================================================
-// 1. THREE.JS 3D REALISTIC GLOWING EARTH & STARFIELD ENGINE (SELF-CONTAINED)
+// 1. GUARANTEED 3D ROTATING GLOWING EARTH & STARFIELD ENGINE
 // ============================================================================
 (function init3DEarth() {
   const canvas = document.getElementById('space-canvas');
   if (!canvas) return;
 
-  function activateCssFallbackGlobe() {
-    canvas.style.background = `
-      radial-gradient(circle at 50% 108%, rgba(0, 212, 255, 0.55) 0%, rgba(27, 126, 255, 0.35) 26%, rgba(4, 15, 42, 0.9) 48%, #02040a 72%)
-    `;
+  // Built-in 2D/3D Canvas Holographic Globe Fallback (works even without WebGL/CDN)
+  function runCanvas2DFallbackGlobe() {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    let angle = 0;
+    const stars = Array.from({ length: 180 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 1.5 + 0.4,
+      a: Math.random() * 0.8 + 0.2
+    }));
+
+    function drawFrame() {
+      const w = (canvas.width = window.innerWidth);
+      const h = (canvas.height = window.innerHeight);
+      ctx.clearRect(0, 0, w, h);
+
+      stars.forEach((s) => {
+        ctx.beginPath();
+        ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(216, 236, 255, ${s.a})`;
+        ctx.fill();
+      });
+
+      const radius = Math.min(w, h) * (w < 768 ? 0.42 : 0.36);
+      const cx = w * 0.5;
+      const cy = w < 768 ? h * 0.62 : h * 0.72;
+
+      const halo = ctx.createRadialGradient(cx, cy, radius * 0.85, cx, cy, radius * 1.32);
+      halo.addColorStop(0, 'rgba(0, 212, 255, 0.55)');
+      halo.addColorStop(0.5, 'rgba(27, 126, 255, 0.22)');
+      halo.addColorStop(1, 'rgba(2, 4, 10, 0)');
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 1.32, 0, Math.PI * 2);
+      ctx.fillStyle = halo;
+      ctx.fill();
+
+      const sphereGrad = ctx.createRadialGradient(cx - radius * 0.3, cy - radius * 0.3, radius * 0.1, cx, cy, radius);
+      sphereGrad.addColorStop(0, '#1358b8');
+      sphereGrad.addColorStop(0.65, '#072454');
+      sphereGrad.addColorStop(1, '#02091c');
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = sphereGrad;
+      ctx.fill();
+      ctx.clip();
+
+      ctx.strokeStyle = 'rgba(56, 182, 255, 0.35)';
+      ctx.lineWidth = 1.2;
+      for (let i = -3; i <= 3; i++) {
+        const offset = Math.sin(angle + i * 0.55) * radius;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, Math.abs(offset), radius, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      for (let j = -2; j <= 2; j++) {
+        const yOff = (j / 3) * radius;
+        const xHalf = Math.sqrt(Math.max(0, radius * radius - yOff * yOff));
+        ctx.beginPath();
+        ctx.moveTo(cx - xHalf, cy + yOff);
+        ctx.lineTo(cx + xHalf, cy + yOff);
+        ctx.stroke();
+      }
+
+      for (let k = 0; k < 8; k++) {
+        const a = angle * 1.4 + k * 0.9;
+        const hx = cx + Math.sin(a) * radius * 0.72;
+        const hy = cy + Math.cos(k * 1.3) * radius * 0.55;
+        if (Math.cos(a) > 0) {
+          ctx.beginPath();
+          ctx.arc(hx, hy, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#00e1ff';
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(0, 212, 255, 0.75)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      angle += 0.008;
+      requestAnimationFrame(drawFrame);
+    }
+    drawFrame();
   }
 
   if (typeof THREE === 'undefined') {
-    activateCssFallbackGlobe();
+    runCanvas2DFallbackGlobe();
     return;
   }
 
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   } catch (err) {
-    activateCssFallbackGlobe();
+    runCanvas2DFallbackGlobe();
     return;
   }
 
   const scene = new THREE.Scene();
+  const isMobile = window.innerWidth < 768;
   const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-  camera.position.set(0, 0.55, 7.2);
+  camera.position.set(0, 0.2, isMobile ? 8.4 : 7.0);
 
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
   // Starfield
   const starGeo = new THREE.BufferGeometry();
-  const starCount = 2600;
+  const starCount = 2400;
   const starPositions = new Float32Array(starCount * 3);
   for (let i = 0; i < starCount * 3; i++) {
     starPositions[i] = (Math.random() - 0.5) * 90;
   }
   starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-  const starMat = new THREE.PointsMaterial({ color: 0xd8ecff, size: 0.09, transparent: true, opacity: 0.9 });
+  const starMat = new THREE.PointsMaterial({ color: 0xd8ecff, size: 0.1, transparent: true, opacity: 0.9 });
   const stars = new THREE.Points(starGeo, starMat);
   scene.add(stars);
 
-  // Earth Group centered at bottom of hero stage
+  // Center Earth higher so it is prominently visible on mobile & desktop
   const earthGroup = new THREE.Group();
-  earthGroup.position.set(0, -2.3, 0);
+  earthGroup.position.set(0, isMobile ? -0.95 : -1.65, 0);
   scene.add(earthGroup);
 
-  // Built-in Procedural Earth Texture (Zero external CDN failure)
   function createProceduralEarthTexture() {
     const texCanvas = document.createElement('canvas');
     texCanvas.width = 1024;
@@ -56,14 +140,14 @@
     const ctx = texCanvas.getContext('2d');
 
     const oceanGrad = ctx.createLinearGradient(0, 0, 0, 512);
-    oceanGrad.addColorStop(0, '#041430');
-    oceanGrad.addColorStop(0.5, '#082b60');
-    oceanGrad.addColorStop(1, '#041430');
+    oceanGrad.addColorStop(0, '#051a3d');
+    oceanGrad.addColorStop(0.5, '#0b387a');
+    oceanGrad.addColorStop(1, '#051a3d');
     ctx.fillStyle = oceanGrad;
     ctx.fillRect(0, 0, 1024, 512);
 
-    ctx.strokeStyle = 'rgba(41, 151, 255, 0.18)';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(56, 182, 255, 0.24)';
+    ctx.lineWidth = 1.2;
     for (let x = 0; x <= 1024; x += 32) {
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke();
     }
@@ -84,18 +168,18 @@
       ctx.beginPath();
       poly.forEach(([px, py], idx) => idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py));
       ctx.closePath();
-      ctx.fillStyle = '#1155ad';
+      ctx.fillStyle = '#1868cf';
       ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#38b6ff';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#5ce1ff';
       ctx.stroke();
     });
 
     const hubs = [[240,165],[505,140],[615,215],[675,210],[790,205],[825,175],[545,260]];
     hubs.forEach(([hx, hy]) => {
       ctx.beginPath();
-      ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#00e1ff';
+      ctx.arc(hx, hy, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#00f0ff';
       ctx.fill();
     });
 
@@ -105,30 +189,19 @@
   }
 
   const proceduralTex = createProceduralEarthTexture();
-  const earthGeo = new THREE.SphereGeometry(3.2, 64, 64);
+  const earthGeo = new THREE.SphereGeometry(2.85, 64, 64);
   const earthMat = new THREE.MeshPhongMaterial({
     map: proceduralTex,
-    emissive: new THREE.Color(0x071e45),
-    emissiveIntensity: 0.7,
-    specular: new THREE.Color(0x38b6ff),
-    shininess: 24
+    emissive: new THREE.Color(0x0a295c),
+    emissiveIntensity: 0.85,
+    specular: new THREE.Color(0x4db5ff),
+    shininess: 28
   });
   const earthMesh = new THREE.Mesh(earthGeo, earthMat);
   earthGroup.add(earthMesh);
 
-  // Try upgrading to satellite texture if network allows
-  const loader = new THREE.TextureLoader();
-  loader.setCrossOrigin('anonymous');
-  loader.load(
-    'https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg',
-    (satTex) => {
-      earthMat.map = satTex;
-      earthMat.needsUpdate = true;
-    }
-  );
-
-  // Electric Blue Atmospheric Glow Halo
-  const atmosGeo = new THREE.SphereGeometry(3.38, 64, 64);
+  // Electric Blue Atmospheric Halo
+  const atmosGeo = new THREE.SphereGeometry(3.05, 64, 64);
   const atmosMat = new THREE.ShaderMaterial({
     transparent: true,
     side: THREE.BackSide,
@@ -143,15 +216,15 @@
     fragmentShader: `
       varying vec3 vNormal;
       void main() {
-        float intensity = pow(0.68 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.0);
-        gl_FragColor = vec4(0.18, 0.65, 1.0, 1.0) * intensity * 1.55;
+        float intensity = pow(0.7 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.8);
+        gl_FragColor = vec4(0.2, 0.72, 1.0, 1.0) * intensity * 1.7;
       }
     `
   });
   earthGroup.add(new THREE.Mesh(atmosGeo, atmosMat));
 
-  scene.add(new THREE.AmbientLight(0x2a5298, 1.6));
-  const rimLight = new THREE.DirectionalLight(0x66c2ff, 2.6);
+  scene.add(new THREE.AmbientLight(0x3b6ec4, 1.8));
+  const rimLight = new THREE.DirectionalLight(0x80d4ff, 2.8);
   rimLight.position.set(4, 6, 5);
   scene.add(rimLight);
 
@@ -163,15 +236,18 @@
   });
 
   window.addEventListener('resize', () => {
+    const mobileNow = window.innerWidth < 768;
     camera.aspect = window.innerWidth / window.innerHeight;
+    camera.position.z = mobileNow ? 8.4 : 7.0;
+    earthGroup.position.y = mobileNow ? -0.95 : -1.65;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
   function animate() {
     requestAnimationFrame(animate);
-    earthMesh.rotation.y += 0.0018;
-    stars.rotation.y += 0.00025;
+    earthMesh.rotation.y += 0.0022;
+    stars.rotation.y += 0.0003;
     earthGroup.rotation.x += (targetY - earthGroup.rotation.x) * 0.04;
     earthGroup.position.x += (targetX - earthGroup.position.x) * 0.04;
     renderer.render(scene, camera);
@@ -263,7 +339,7 @@ function handlePnrLookup(e) {
       <div class="pnr-result-card">
         <div style="color:#7eb8ff;font-weight:700;margin-bottom:4px;">PNR ${pnr} — Airline Check-In Portal</div>
         <p style="font-size:0.78rem;color:#94a9c9;margin-bottom:8px;">
-          No local session booking matched <strong>${pnr}</strong> (${lastName}). If booked via GDS/airline, proceed directly to airline web check-in or contact support@flywithnexa.online.
+          No local session booking matched <strong>${pnr}</strong> (${lastName}). Proceed directly to airline web check-in or contact support@flywithnexa.online.
         </p>
         <a href="https://www.google.com/search?q=airline+web+check+in+${encodeURIComponent(pnr)}" target="_blank" class="btn-outline-glow" style="display:inline-block;text-decoration:none;">Open Airline Check-In ↗</a>
       </div>
