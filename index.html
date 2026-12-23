@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 
   <!-- Dual-CDN Three.js -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -122,6 +122,109 @@
       box-shadow: 0 0 18px rgba(0, 212, 255, 0.5);
       white-space: nowrap;
     }
+
+    /* EXTENDED HOMEPAGE SECTIONS */
+    .nexa-section {
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 54px 16px;
+    }
+    .promo-grid, .trust-grid, .deals-grid, .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 18px;
+    }
+    .promo-card {
+      padding: 22px;
+      border: 1px dashed rgba(0, 212, 255, 0.55);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .promo-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 212, 255, 0.16);
+      color: #00e1ff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+    .promo-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(4, 12, 30, 0.9);
+      border: 1px solid rgba(56, 182, 255, 0.4);
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+    .promo-code-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      color: #fff;
+    }
+    .deal-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .deal-route-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .trust-card {
+      padding: 24px;
+    }
+    .trust-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(41, 151, 255, 0.18);
+      border: 1px solid rgba(0, 212, 255, 0.5);
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+      margin-bottom: 14px;
+    }
+    .faq-list {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .faq-item {
+      padding: 18px 20px;
+      cursor: pointer;
+    }
+    .faq-item summary {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+    }
+    .faq-item p {
+      margin-top: 10px;
+      color: #94a9c9;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
     @media (max-width: 600px) {
       .globe-selected-bar {
         justify-content: center;
@@ -160,10 +263,10 @@
 
       <ul class="nav-links" id="nav-links">
         <li><a href="#home" class="active" onclick="navigateTo('home')">Flights</a></li>
+        <li><a href="#offers" onclick="scrollToSection('offers')">Offers</a></li>
         <li><a href="#destinations" onclick="scrollToSection('destinations')">Destinations</a></li>
         <li><a href="#manage-pnr" onclick="openPnrTab()">Manage PNR</a></li>
-        <li><a href="#fare-alerts" onclick="openFareAlertModal()">Fare Alerts</a></li>
-        <li><a href="#architecture" onclick="scrollToSection('architecture')">About</a></li>
+        <li><a href="#faq" onclick="scrollToSection('faq')">FAQ</a></li>
       </ul>
 
       <div class="nav-actions" id="nav-auth-area">
@@ -173,7 +276,7 @@
     </nav>
   </header>
 
-  <!-- VIEW 1: LANDING HERO + DESTINATIONS -->
+  <!-- VIEW 1: LANDING HERO + EXTENDED HOMEPAGE -->
   <main id="view-home" class="view-section active-view">
     <section class="hero-container">
       <div class="hero-header">
@@ -399,7 +502,53 @@
       </div>
     </section>
 
-    <!-- POPULAR DESTINATIONS -->
+    <!-- SECTION 2: EXCLUSIVE PROMO & COUPON CODES -->
+    <section id="offers" class="nexa-section">
+      <div class="section-header">
+        <span class="card-eyebrow">LAUNCH DEALS & PROMO CODES</span>
+        <h2>EXCLUSIVE FLIGHT OFFERS</h2>
+        <p>Tap any promo code below to copy and auto-apply it to your next booking.</p>
+      </div>
+      <div class="promo-grid">
+        <div class="glass-card promo-card">
+          <div>
+            <span class="promo-tag">LIMITED LAUNCH OFFER</span>
+            <h3 style="margin:10px 0 6px;font-size:1.3rem;">15% OFF Every Flight</h3>
+            <p class="muted-text" style="font-size:0.85rem;">Valid across all domestic and international routes when booking online.</p>
+          </div>
+          <div class="promo-code-box">
+            <span class="promo-code-text">NEXA15</span>
+            <button type="button" class="btn-outline-glow" onclick="copyAndActivatePromo('NEXA15', this)">COPY & APPLY</button>
+          </div>
+        </div>
+
+        <div class="glass-card promo-card">
+          <div>
+            <span class="promo-tag">INSTANT SAVINGS</span>
+            <h3 style="margin:10px 0 6px;font-size:1.3rem;">Flat ₹1,000 Instant Off</h3>
+            <p class="muted-text" style="font-size:0.85rem;">No minimum booking value. Auto-converts to AED 44 or $12 in multi-currency mode.</p>
+          </div>
+          <div class="promo-code-box">
+            <span class="promo-code-text">NEXA1000</span>
+            <button type="button" class="btn-outline-glow" onclick="copyAndActivatePromo('NEXA1000', this)">COPY & APPLY</button>
+          </div>
+        </div>
+
+        <div class="glass-card promo-card">
+          <div>
+            <span class="promo-tag">UAE & GULF SPECIAL</span>
+            <h3 style="margin:10px 0 6px;font-size:1.3rem;">Flat ₹1,500 Off Dubai</h3>
+            <p class="muted-text" style="font-size:0.85rem;">Special discount on non-stop flights to Dubai (DXB) and Abu Dhabi.</p>
+          </div>
+          <div class="promo-code-box">
+            <span class="promo-code-text">DUBAI15</span>
+            <button type="button" class="btn-outline-glow" onclick="copyAndActivatePromo('DUBAI15', this)">COPY & APPLY</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: POPULAR DESTINATIONS -->
     <section id="destinations" class="destinations-section">
       <div class="section-header">
         <span class="card-eyebrow">GLOBAL NETWORK</span>
@@ -407,6 +556,161 @@
         <p>Select any destination to pre-fill your flight route. Switch between INR, AED, and USD in the top bar.</p>
       </div>
       <div class="destinations-grid" id="destinations-grid"></div>
+    </section>
+
+    <!-- SECTION 4: TRENDING INTERNATIONAL CORRIDORS -->
+    <section id="trending-deals" class="nexa-section">
+      <div class="section-header">
+        <span class="card-eyebrow">HOT ROUTES THIS WEEK</span>
+        <h2>TRENDING INTERNATIONAL FARES</h2>
+        <p>Tap any route card to load live schedules and apply your coupon code.</p>
+      </div>
+      <div class="deals-grid">
+        <div class="glass-card deal-card">
+          <div class="deal-route-row">
+            <span>New Delhi (DEL)</span>
+            <span style="color:#00d4ff;">✈</span>
+            <span>Dubai (DXB)</span>
+          </div>
+          <p class="muted-text" style="font-size:0.82rem;">Non-Stop • 3h 30m • 30 kg Baggage Included</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:1.25rem;color:#00e1ff;">From ₹18,450</strong>
+            <button type="button" class="btn-outline-glow" onclick="quickFillRoute('New Delhi (DEL)', 'Dubai (DXB)')">BOOK NOW →</button>
+          </div>
+        </div>
+
+        <div class="glass-card deal-card">
+          <div class="deal-route-row">
+            <span>Amritsar (ATQ)</span>
+            <span style="color:#00d4ff;">✈</span>
+            <span>Toronto (YYZ)</span>
+          </div>
+          <p class="muted-text" style="font-size:0.82rem;">1 Stop • Fast Connection • 2x23 kg Baggage</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:1.25rem;color:#00e1ff;">From ₹64,200</strong>
+            <button type="button" class="btn-outline-glow" onclick="quickFillRoute('Amritsar (ATQ)', 'Toronto (YYZ)')">BOOK NOW →</button>
+          </div>
+        </div>
+
+        <div class="glass-card deal-card">
+          <div class="deal-route-row">
+            <span>Mumbai (BOM)</span>
+            <span style="color:#00d4ff;">✈</span>
+            <span>London (LHR)</span>
+          </div>
+          <p class="muted-text" style="font-size:0.82rem;">Non-Stop • 9h 25m • Free Meal & Seat Choice</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:1.25rem;color:#00e1ff;">From ₹44,800</strong>
+            <button type="button" class="btn-outline-glow" onclick="quickFillRoute('Mumbai (BOM)', 'London (LHR)')">BOOK NOW →</button>
+          </div>
+        </div>
+
+        <div class="glass-card deal-card">
+          <div class="deal-route-row">
+            <span>New Delhi (DEL)</span>
+            <span style="color:#00d4ff;">✈</span>
+            <span>Singapore (SIN)</span>
+          </div>
+          <p class="muted-text" style="font-size:0.82rem;">Non-Stop • 5h 45m • Instant PNR Confirmation</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:1.25rem;color:#00e1ff;">From ₹23,900</strong>
+            <button type="button" class="btn-outline-glow" onclick="quickFillRoute('New Delhi (DEL)', 'Singapore (SIN)')">BOOK NOW →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: WHY FLY WITH NEXA (TRUST PILLARS) -->
+    <section id="why-nexa" class="nexa-section">
+      <div class="section-header">
+        <span class="card-eyebrow">BUILT FOR MODERN TRAVELERS</span>
+        <h2>WHY BOOK WITH FLYWITHNEXA</h2>
+        <p>Fast booking, transparent pricing, and 24/7 support across India, UAE, and worldwide.</p>
+      </div>
+      <div class="trust-grid">
+        <div class="glass-card trust-card">
+          <div class="trust-icon">⚡</div>
+          <h3 style="margin-bottom:8px;">Instant PNR & PDF E-Ticket</h3>
+          <p class="muted-text" style="font-size:0.86rem;line-height:1.5;">Receive your verified airline PNR and downloadable PDF ticket immediately after checkout.</p>
+        </div>
+
+        <div class="glass-card trust-card">
+          <div class="trust-icon">💱</div>
+          <h3 style="margin-bottom:8px;">INR, AED & USD Checkout</h3>
+          <p class="muted-text" style="font-size:0.86rem;line-height:1.5;">Pay seamlessly using Indian UPI, RuPay, Net Banking, or international Visa, Mastercard, and Amex cards.</p>
+        </div>
+
+        <div class="glass-card trust-card">
+          <div class="trust-icon">🔔</div>
+          <h3 style="margin-bottom:8px;">WhatsApp Fare Drop Alerts</h3>
+          <p class="muted-text" style="font-size:0.86rem;line-height:1.5;">Track your favorite corridor and get notified on WhatsApp the moment airline fares drop.</p>
+        </div>
+
+        <div class="glass-card trust-card">
+          <div class="trust-icon">🛡️</div>
+          <h3 style="margin-bottom:8px;">24/7 Live Travel Desk</h3>
+          <p class="muted-text" style="font-size:0.86rem;line-height:1.5;">Need date changes, extra baggage, or web check-in help? Message our team directly on WhatsApp.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: VERIFIED TRAVELER REVIEWS -->
+    <section id="reviews" class="nexa-section">
+      <div class="section-header">
+        <span class="card-eyebrow">TRAVELER STORIES</span>
+        <h2>TRUSTED BY GLOBAL FLYERS</h2>
+      </div>
+      <div class="reviews-grid">
+        <div class="glass-card trust-card">
+          <div style="color:#00e1ff;margin-bottom:8px;">★★★★★</div>
+          <p style="font-size:0.88rem;line-height:1.55;margin-bottom:12px;">
+            "Booked New Delhi to Dubai in under two minutes using UPI and saved ₹1,500 with the DUBAI15 coupon. PNR worked directly on the airline check-in portal."
+          </p>
+          <strong style="font-size:0.82rem;color:#7eb8ff;">— Gurpreet S. • Ludhiana → Dubai</strong>
+        </div>
+
+        <div class="glass-card trust-card">
+          <div style="color:#00e1ff;margin-bottom:8px;">★★★★★</div>
+          <p style="font-size:0.88rem;line-height:1.55;margin-bottom:12px;">
+            "Loved switching prices between AED and INR right at the top. Smooth mobile experience and instant WhatsApp support when I needed meal selection."
+          </p>
+          <strong style="font-size:0.82rem;color:#7eb8ff;">— Rohit M. • Dubai → Mumbai</strong>
+        </div>
+
+        <div class="glass-card trust-card">
+          <div style="color:#00e1ff;margin-bottom:8px;">★★★★★</div>
+          <p style="font-size:0.88rem;line-height:1.55;margin-bottom:12px;">
+            "Installed the FlyWithNexa web app on my iPhone home screen. Checking my PNR and tracking Toronto flight prices is super fast."
+          </p>
+          <strong style="font-size:0.82rem;color:#7eb8ff;">— Simran K. • Amritsar → Toronto</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: FREQUENTLY ASKED QUESTIONS (FAQ) -->
+    <section id="faq" class="nexa-section">
+      <div class="section-header">
+        <span class="card-eyebrow">HELP & SUPPORT</span>
+        <h2>FREQUENTLY ASKED QUESTIONS</h2>
+      </div>
+      <div class="faq-list">
+        <details class="glass-card faq-item" open>
+          <summary>How do I apply a discount coupon code on my flight booking? <span>+</span></summary>
+          <p>Select your flight and proceed to the Passenger Details or Payment screen. Inside the Fare Breakdown box, enter your promo code (such as <strong>NEXA15</strong> or <strong>NEXA1000</strong>) and tap <strong>APPLY</strong> to deduct the discount immediately.</p>
+        </details>
+        <details class="glass-card faq-item">
+          <summary>How do I retrieve my e-ticket or complete airline web check-in? <span>+</span></summary>
+          <p>Tap <strong>Manage PNR</strong> in the top menu or inside the main booking box, enter your 6-character PNR and passenger last name, and download your PDF e-ticket or launch airline web check-in directly.</p>
+        </details>
+        <details class="glass-card faq-item">
+          <summary>Which payment methods and currencies are supported? <span>+</span></summary>
+          <p>You can view prices in <strong>INR (₹)</strong>, <strong>AED (د.إ)</strong>, or <strong>USD ($)</strong> and pay via UPI (GPay, PhonePe, Paytm), Visa, Mastercard, RuPay, American Express, and Net Banking.</p>
+        </details>
+        <details class="glass-card faq-item">
+          <summary>Can I install FLYWITHNEXA as an app on Android or iPhone? <span>+</span></summary>
+          <p>Yes—tap the <strong>Install FLYWITHNEXA App</strong> banner or use your browser's <strong>Add to Home Screen / Install App</strong> option for 1-tap full-screen access.</p>
+        </details>
+      </div>
     </section>
 
     <!-- ARCHITECTURE BANNER -->
@@ -634,7 +938,7 @@
           <span class="logo-text">FLYWITH<span class="text-electric">NEXA</span></span>
         </div>
         <p class="footer-support">
-          24/7 Global Support: <a href="mailto:support@flywithnexa.online">support@flywithnexa.online</a>
+          24/7 Global Support: <a href="mailto:support@flywithnexa.online">support@flywithnexa.online</a> • <a href="admin.html">Admin</a>
         </p>
       </div>
 
@@ -703,11 +1007,14 @@
     function bookSelectedGlobeRoute() {
       const r = GLOBE_ROUTES[selectedGlobeCode];
       if (!r) return;
+      quickFillRoute('New Delhi (DEL)', `${r.city} (${r.code})`);
+    }
+
+    function quickFillRoute(fromCity, toCity) {
       const fromInput = document.getElementById('from-input');
       const toInput = document.getElementById('to-input');
-      if (fromInput) fromInput.value = 'New Delhi (DEL)';
-      if (toInput) toInput.value = `${r.city} (${r.code})`;
-
+      if (fromInput) fromInput.value = fromCity;
+      if (toInput) toInput.value = toCity;
       if (typeof switchWidgetMode === 'function') switchWidgetMode('search');
       const panel = document.getElementById('booking-panel');
       if (panel) {
@@ -717,11 +1024,24 @@
       }
     }
 
+    function copyAndActivatePromo(code, btnEl) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+      if (typeof bookingState !== 'undefined') {
+        bookingState.appliedCoupon = code;
+        bookingState.couponStatusMsg = `✓ Promo code ${code} ready for checkout!`;
+        bookingState.couponValid = true;
+      }
+      const orig = btnEl.textContent;
+      btnEl.textContent = '✓ APPLIED!';
+      setTimeout(() => { btnEl.textContent = orig; }, 1600);
+    }
+
     (function initInteractive3DEarthAndScrollJet() {
       const canvas = document.getElementById('space-canvas');
       if (!canvas) return;
 
-      // 2D Canvas Fallback with Animated Jet + Contrail if WebGL is unavailable
       function start2DFallback() {
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
@@ -751,7 +1071,6 @@
           ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fillStyle = '#082b60'; ctx.fill();
           ctx.strokeStyle = 'rgba(0, 225, 255, 0.85)'; ctx.lineWidth = 2; ctx.stroke();
 
-          // Draw 2D Neon Jet orbiting Earth
           const jx = cx + Math.cos(scrollAngle) * (radius + 26);
           const jy = cy + Math.sin(scrollAngle) * (radius + 26);
           ctx.save();
@@ -843,25 +1162,18 @@
       });
       earthGroup.add(new THREE.Mesh(new THREE.SphereGeometry(3.12, 64, 64), atmosMat));
 
-      // ======================================================================
-      // HIGH-VISIBILITY 3D FUTURISTIC AIRLINER JET (FRONT & CENTER + U-TURN)
-      // ======================================================================
+      // HIGH-VISIBILITY 3D FUTURISTIC AIRLINER JET
       const jetGroup = new THREE.Group();
-
-      // Bright White/Cyan Fuselage (2.2x larger so clearly visible on mobile)
       const bodyGeo = new THREE.ConeGeometry(0.18, 1.35, 16);
-      bodyGeo.rotateX(Math.PI / 2); // Nose points along +Z
-      const bodyMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-      jetGroup.add(new THREE.Mesh(bodyGeo, bodyMat));
+      bodyGeo.rotateX(Math.PI / 2);
+      jetGroup.add(new THREE.Mesh(bodyGeo, new THREE.MeshBasicMaterial({ color: 0xffffff })));
 
-      // Electric Cyan Cockpit Canopy
       const cockpitGeo = new THREE.SphereGeometry(0.11, 12, 12);
       cockpitGeo.scale(0.85, 0.65, 1.8);
       const cockpit = new THREE.Mesh(cockpitGeo, new THREE.MeshBasicMaterial({ color: 0x00ffff }));
       cockpit.position.set(0, 0.09, 0.25);
       jetGroup.add(cockpit);
 
-      // Swept Neon-Trimmed Delta Wings
       const wingShape = new THREE.Shape();
       wingShape.moveTo(0, 0.24);
       wingShape.lineTo(1.05, -0.35);
@@ -873,21 +1185,15 @@
 
       const wingGeo = new THREE.ExtrudeGeometry(wingShape, { depth: 0.025, bevelEnabled: false });
       wingGeo.rotateX(Math.PI / 2);
-      const wingMat = new THREE.MeshBasicMaterial({ color: 0x38b6ff, side: THREE.DoubleSide });
-      const wings = new THREE.Mesh(wingGeo, wingMat);
+      const wings = new THREE.Mesh(wingGeo, new THREE.MeshBasicMaterial({ color: 0x38b6ff, side: THREE.DoubleSide }));
       wings.position.set(0, 0, -0.04);
       jetGroup.add(wings);
 
-      // Glowing Vertical Tail Fin
-      const tailFin = new THREE.Mesh(
-        new THREE.BoxGeometry(0.03, 0.36, 0.28),
-        new THREE.MeshBasicMaterial({ color: 0x00f0ff })
-      );
+      const tailFin = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.36, 0.28), new THREE.MeshBasicMaterial({ color: 0x00f0ff }));
       tailFin.position.set(0, 0.18, -0.45);
       tailFin.rotation.x = -0.35;
       jetGroup.add(tailFin);
 
-      // Twin Afterburner Thrusters
       const thrusterGeo = new THREE.SphereGeometry(0.08, 12, 12);
       const thrusterMat = new THREE.MeshBasicMaterial({ color: 0x00ffff });
       const leftThruster = new THREE.Mesh(thrusterGeo, thrusterMat);
@@ -896,7 +1202,6 @@
       rightThruster.position.set(0.22, -0.01, -0.58);
       jetGroup.add(leftThruster, rightThruster);
 
-      // Glowing Contrail Ribbon
       const trailMaxPoints = 45;
       const trailPositions = new Float32Array(trailMaxPoints * 3);
       const trailGeo = new THREE.BufferGeometry();
@@ -907,12 +1212,11 @@
       jetGroup.scale.setScalar(isMobile ? 0.95 : 1.15);
       scene.add(jetGroup);
 
-      // Scroll + Touch Physics for Orbit & Crazy 3D U-Turn
       let lastScrollY = window.scrollY || window.pageYOffset || 0;
       let lastTouchY = null;
-      let targetOrbitAngle = 0.25;   // Starts prominently in front-right of Earth!
+      let targetOrbitAngle = 0.25;
       let smoothOrbitAngle = 0.25;
-      let flightDirection = 1;       // 1 = scrolling down, -1 = scrolling up (U-turn!)
+      let flightDirection = 1;
       let uTurnRollSpin = 0;
 
       function applyScrollDelta(delta) {
@@ -921,10 +1225,10 @@
 
         if (delta > 1.5 && flightDirection !== 1) {
           flightDirection = 1;
-          uTurnRollSpin += Math.PI * 2; // 360 barrel roll into forward flight
+          uTurnRollSpin += Math.PI * 2;
         } else if (delta < -1.5 && flightDirection !== -1) {
           flightDirection = -1;
-          uTurnRollSpin -= Math.PI * 2; // Crazy 180 U-turn + barrel roll back upward
+          uTurnRollSpin -= Math.PI * 2;
         }
       }
 
@@ -941,7 +1245,7 @@
       window.addEventListener('touchmove', (e) => {
         if (e.touches && e.touches.length > 0 && lastTouchY !== null) {
           const currentTouchY = e.touches[0].clientY;
-          const swipeDelta = lastTouchY - currentTouchY; // Swipe up = scroll down
+          const swipeDelta = lastTouchY - currentTouchY;
           applyScrollDelta(swipeDelta * 0.65);
           lastTouchY = currentTouchY;
         }
@@ -951,7 +1255,7 @@
         const orbitRadius = isMobile ? 2.55 : 3.35;
         const baseCenterY = isMobile ? -0.35 : -1.25;
         const x = Math.sin(angle) * orbitRadius;
-        const z = Math.cos(angle) * 1.45 + 2.65; // Always stays in front of the Earth (z > 1.2)
+        const z = Math.cos(angle) * 1.45 + 2.65;
         const y = baseCenterY + Math.sin(angle * 1.3) * (isMobile ? 1.15 : 1.45);
         return new THREE.Vector3(x, y, z);
       }
@@ -963,7 +1267,6 @@
         trailPositions[i * 3 + 2] = initialPos.z;
       }
 
-      // Convert Lat/Lng to 3D Vector on Sphere
       function latLngToVec3(lat, lng, radius) {
         const phi = (90 - lat) * (Math.PI / 180);
         const theta = (lng + 180) * (Math.PI / 180);
@@ -974,7 +1277,6 @@
         );
       }
 
-      // Origin Hub: New Delhi (DEL)
       const delPos = latLngToVec3(28.6139, 77.2090, GLOBE_RADIUS + 0.03);
       const delPin = new THREE.Mesh(
         new THREE.SphereGeometry(0.075, 16, 16),
@@ -983,7 +1285,6 @@
       delPin.position.copy(delPos);
       earthGroup.add(delPin);
 
-      // Destination Pins
       Object.values(GLOBE_ROUTES).forEach(route => {
         const pos = latLngToVec3(route.lat, route.lng, GLOBE_RADIUS + 0.04);
         const pinMesh = new THREE.Mesh(
@@ -1062,19 +1363,16 @@
         requestAnimationFrame(animate);
         idleHover += 0.035;
 
-        // 1. Rotate Earth smoothly
         targetGlobeRotY += 0.0008;
         earthGroup.rotation.y += (targetGlobeRotY - earthGroup.rotation.y) * 0.04;
         stars.rotation.y += 0.00025;
 
-        // 2. Pulse route dot along selected 3D arc
         if (activeArcCurve && activePulseDot) {
           arcProgress = (arcProgress + 0.008) % 1;
           const pt = activeArcCurve.getPoint(arcProgress);
           activePulseDot.position.copy(pt);
         }
 
-        // 3. Scroll-Driven 3D Jet Orbit + Crazy U-Turn Maneuver
         smoothOrbitAngle += (targetOrbitAngle - smoothOrbitAngle) * 0.08;
         const jetPos = getOrbitPosition(smoothOrbitAngle);
         jetPos.y += Math.sin(idleHover) * 0.07;
@@ -1107,6 +1405,6 @@
     })();
   </script>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
