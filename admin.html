@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FLYWITHNEXA — Admin Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #02040a;
+      --glass-bg: rgba(8, 18, 42, 0.78);
+      --glass-border: rgba(45, 140, 255, 0.38);
+      --cyan: #00d4ff;
+      --blue: #2997ff;
+      --text: #ffffff;
+      --muted: #94a9c9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #091d42 0%, #02040a 70%);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.65);
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .brand {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .brand span { color: var(--cyan); }
+    .btn {
+      background: linear-gradient(135deg, #1b7eff, #00c6ff);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-outline {
+      background: rgba(41, 151, 255, 0.16);
+      border: 1px solid rgba(56, 182, 255, 0.7);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card { padding: 18px; }
+    .stat-label { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.08em; font-weight: 700; }
+    .stat-val { font-family: 'Space Grotesk', sans-serif; font-size: 1.75rem; font-weight: 700; color: var(--cyan); margin-top: 6px; }
+
+    .tabs { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab-btn {
+      background: rgba(6, 15, 36, 0.85);
+      border: 1px solid var(--glass-border);
+      color: var(--muted);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(27,126,255,0.4), rgba(0,212,255,0.22));
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .field {
+      background: rgba(4, 10, 24, 0.85);
+      border: 1px solid rgba(56, 182, 255, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .field label { display: block; font-size: 0.65rem; color: #7eb8ff; font-weight: 700; margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    .field select option { background: #071126; }
+
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 720px; }
+    th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    th { color: #7eb8ff; font-size: 0.72rem; letter-spacing: 0.08em; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid #22c55e;
+      color: #86efac;
+    }
+    .badge.cancelled {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+    .hidden { display: none !important; }
+
+    /* PIN LOCK SCREEN */
+    .lock-screen {
+      max-width: 380px;
+      margin: 80px auto;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ADMIN PIN LOGIN SCREEN -->
+  <div id="admin-lock" class="glass lock-screen">
+    <div class="brand" style="margin-bottom:8px;">✦ FLYWITH<span>NEXA</span> ADMIN</div>
+    <p style="font-size:0.84rem;color:var(--muted);margin-bottom:18px;">
+      Enter Admin PIN to manage tickets, passenger records, and discount coupons.
+    </p>
+    <form onsubmit="unlockAdmin(event)">
+      <div class="field" style="margin-bottom:14px;text-align:left;">
+        <label>ADMIN SECURITY PIN</label>
+        <input type="password" id="admin-pin-input" placeholder="Enter PIN (Default: 2026)" required />
+      </div>
+      <button type="submit" class="btn" style="width:100%;justify-content:center;">UNLOCK DASHBOARD</button>
+    </form>
+    <p id="pin-error" style="color:#f87171;font-size:0.8rem;margin-top:10px;"></p>
+    <div style="margin-top:16px;">
+      <a href="index.html" class="btn-outline">← Back to Website</a>
+    </div>
+  </div>
+
+  <!-- MAIN ADMIN DASHBOARD -->
+  <div id="admin-dashboard" class="container hidden">
+    <div class="topbar glass">
+      <div class="brand">✦ FLYWITH<span>NEXA</span> • COMMAND CENTER</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="index.html" class="btn-outline">🌐 Live Website</a>
+        <button class="btn-outline" onclick="logoutAdmin()">🔒 Lock Panel</button>
+      </div>
+    </div>
+
+    <!-- KPI STATS -->
+    <div class="stats-grid">
+      <div class="glass stat-card">
+        <div class="stat-label">TOTAL TICKETS ISSUED</div>
+        <div class="stat-val" id="stat-tickets">0</div>
+      </div>
+      <div class="glass stat-card">
+        <div class="stat-label">GROSS BOOKING REVENUE</div>
+        <div class="stat-val" id="stat-revenue">₹0</div>
+      </div>
+      <div class="glass stat-card">
+        <div class="stat-label">ACTIVE DISCOUNT COUPONS</div>
+        <div class="stat-val" id="stat-coupons">0</div>
+      </div>
+      <div class="glass stat-card">
+        <div class="stat-label">SAVED FARE ALERTS</div>
+        <div class="stat-val" id="stat-alerts">0</div>
+      </div>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-btn-tickets" onclick="switchAdminTab('tickets')">🎫 TICKETS & PASSENGERS</button>
+      <button class="tab-btn" id="tab-btn-coupons" onclick="switchAdminTab('coupons')">🎟 DISCOUNT COUPONS</button>
+      <button class="tab-btn" id="tab-btn-alerts" onclick="switchAdminTab('alerts')">🔔 WHATSAPP FARE ALERTS</button>
+    </div>
+
+    <!-- SECTION 1: TICKETS & PASSENGER DETAILS -->
+    <div id="sec-tickets" class="glass">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+        <h3>Booked Tickets & Passenger Manifest</h3>
+        <input type="text" id="ticket-search" oninput="renderTicketsTable()" placeholder="Search PNR, Name, or Route..." style="background:rgba(4,10,24,0.9);border:1px solid var(--glass-border);border-radius:10px;padding:8px 12px;color:#fff;font-size:0.84rem;min-width:230px;" />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>PNR</th>
+              <th>PASSENGER & CONTACT</th>
+              <th>PASSPORT</th>
+              <th>ROUTE & FLIGHT</th>
+              <th>DATE</th>
+              <th>COUPON / PAID</th>
+              <th>STATUS</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody id="tickets-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SECTION 2: COUPON CODE MANAGER -->
+    <div id="sec-coupons" class="glass hidden">
+      <h3 style="margin-bottom:6px;">Create New Discount Coupon</h3>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:14px;">
+        Coupons created here work immediately on your live website checkout.
+      </p>
+
+      <form onsubmit="addNewCoupon(event)">
+        <div class="form-grid">
+          <div class="field">
+            <label>COUPON CODE</label>
+            <input type="text" id="cp-code" placeholder="e.g. NEXA2000" style="text-transform:uppercase;" required />
+          </div>
+          <div class="field">
+            <label>DISCOUNT TYPE</label>
+            <select id="cp-type">
+              <option value="flat">Flat Amount Off (INR ₹)</option>
+              <option value="percent">Percentage Off (%)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>VALUE (₹ OR %)</label>
+            <input type="number" id="cp-value" placeholder="e.g. 2000 or 15" min="1" required />
+          </div>
+          <div class="field">
+            <label>MAX DISCOUNT CAP (FOR %)</label>
+            <input type="number" id="cp-max" placeholder="e.g. 3500" value="3500" />
+          </div>
+          <div class="field">
+            <label>PROMO DESCRIPTION</label>
+            <input type="text" id="cp-label" placeholder="e.g. Flat ₹2,000 Festival Offer" required />
+          </div>
+        </div>
+        <button type="submit" class="btn">+ ADD & PUBLISH COUPON</button>
+      </form>
+
+      <div class="table-wrap" style="margin-top:20px;">
+        <table>
+          <thead>
+            <tr>
+              <th>CODE</th>
+              <th>TYPE</th>
+              <th>DISCOUNT</th>
+              <th>DESCRIPTION</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody id="coupons-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SECTION 3: FARE DROP ALERTS -->
+    <div id="sec-alerts" class="glass hidden">
+      <h3 style="margin-bottom:12px;">Customer WhatsApp Fare Alert Requests</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ROUTE</th>
+              <th>WHATSAPP NUMBER</th>
+              <th>CREATED AT</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="alerts-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // CHANGE THIS PIN ANYTIME FOR SECURITY
+    const ADMIN_PIN = '2026';
+
+    const DEFAULT_COUPONS = {
+      NEXA1000: { type: 'flat', valueInr: 1000, label: 'Flat ₹1,000 Instant Off' },
+      FLYFIRST: { type: 'percent', percent: 10, maxInr: 3500, label: '10% Welcome Discount (Up to ₹3,500)' },
+      DUBAI15:  { type: 'flat', valueInr: 1500, label: 'Flat ₹1,500 International Route Bonus' }
+    };
+
+    function getCoupons() {
+      const saved = localStorage.getItem('nexaCoupons');
+      if (!saved) {
+        localStorage.setItem('nexaCoupons', JSON.stringify(DEFAULT_COUPONS));
+        return DEFAULT_COUPONS;
+      }
+      return JSON.parse(saved);
+    }
+
+    function saveCoupons(obj) {
+      localStorage.setItem('nexaCoupons', JSON.stringify(obj));
+    }
+
+    function unlockAdmin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('admin-pin-input').value.trim();
+      if (pin === ADMIN_PIN) {
+        sessionStorage.setItem('nexaAdminUnlocked', 'true');
+        showDashboard();
+      } else {
+        document.getElementById('pin-error').textContent = 'Incorrect Admin PIN. Try again.';
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem('nexaAdminUnlocked');
+      location.reload();
+    }
+
+    function showDashboard() {
+      document.getElementById('admin-lock').classList.add('hidden');
+      document.getElementById('admin-dashboard').classList.remove('hidden');
+      refreshAllAdminData();
+    }
+
+    if (sessionStorage.getItem('nexaAdminUnlocked') === 'true') {
+      showDashboard();
+    }
+
+    function switchAdminTab(tab) {
+      ['tickets', 'coupons', 'alerts'].forEach(t => {
+        document.getElementById(`sec-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tab);
+      });
+    }
+
+    function refreshAllAdminData() {
+      const bookings = JSON.parse(localStorage.getItem('nexaBookings') || '[]');
+      const coupons = getCoupons();
+      const alerts = JSON.parse(localStorage.getItem('nexaFareAlerts') || '[]');
+
+      const totalRev = bookings.reduce((sum, b) => sum + (b.status === 'Cancelled' ? 0 : (Number(b.totalInr) || 18450)), 0);
+
+      document.getElementById('stat-tickets').textContent = bookings.length;
+      document.getElementById('stat-revenue').textContent = '₹' + totalRev.toLocaleString('en-IN');
+      document.getElementById('stat-coupons').textContent = Object.keys(coupons).length;
+      document.getElementById('stat-alerts').textContent = alerts.length;
+
+      renderTicketsTable();
+      renderCouponsTable();
+      renderAlertsTable();
+    }
+
+    function renderTicketsTable() {
+      const bookings = JSON.parse(localStorage.getItem('nexaBookings') || '[]');
+      const query = (document.getElementById('ticket-search')?.value || '').toLowerCase();
+      const tbody = document.getElementById('tickets-tbody');
+
+      const filtered = bookings.filter(b =>
+        (b.pnr || '').toLowerCase().includes(query) ||
+        `${b.firstName} ${b.lastName}`.toLowerCase().includes(query) ||
+        `${b.from} ${b.to}`.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">No flight bookings found yet. Complete a test booking on the homepage to see it appear here!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((b, idx) => {
+        const status = b.status || 'Confirmed';
+        const isCancelled = status === 'Cancelled';
+        return `
+          <tr>
+            <td><strong style="color:var(--cyan);">${b.pnr}</strong></td>
+            <td>
+              <strong>${b.firstName} ${b.lastName}</strong><br/>
+              <span style="font-size:0.75rem;color:var(--muted);">${b.email || '—'} • ${b.phone || '—'}</span>
+            </td>
+            <td>${b.passport || '—'}</td>
+            <td>
+              <strong>${b.from} → ${b.to}</strong><br/>
+              <span style="font-size:0.75rem;color:var(--muted);">${b.airline} (${b.flightId})</span>
+            </td>
+            <td>${b.departDate}</td>
+            <td>
+              <strong>₹${(Number(b.totalInr) || 18450).toLocaleString('en-IN')}</strong><br/>
+              <span style="font-size:0.72rem;color:#86efac;">${b.coupon ? '🎟 ' + b.coupon : 'No Coupon'}</span>
+            </td>
+            <td><span class="badge ${isCancelled ? 'cancelled' : ''}">${status}</span></td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn-outline" style="padding:5px 9px;font-size:0.72rem;" onclick="toggleTicketStatus('${b.pnr}')">
+                ${isCancelled ? 'Re-Confirm' : 'Cancel'}
+              </button>
+              <button class="btn-danger" onclick="deleteTicket('${b.pnr}')">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleTicketStatus(pnr) {
+      const bookings = JSON.parse(localStorage.getItem('nexaBookings') || '[]');
+      const item = bookings.find(b => b.pnr === pnr);
+      if (item) {
+        item.status = item.status === 'Cancelled' ? 'Confirmed' : 'Cancelled';
+        localStorage.setItem('nexaBookings', JSON.stringify(bookings));
+        refreshAllAdminData();
+      }
+    }
+
+    function deleteTicket(pnr) {
+      const bookings = JSON.parse(localStorage.getItem('nexaBookings') || '[]').filter(b => b.pnr !== pnr);
+      localStorage.setItem('nexaBookings', JSON.stringify(bookings));
+      refreshAllAdminData();
+    }
+
+    function renderCouponsTable() {
+      const coupons = getCoupons();
+      const tbody = document.getElementById('coupons-tbody');
+      const keys = Object.keys(coupons);
+
+      if (keys.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">No coupons active. Add one above!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = keys.map(code => {
+        const c = coupons[code];
+        const discText = c.type === 'flat' ? `₹${c.valueInr.toLocaleString('en-IN')} OFF` : `${c.percent}% OFF (Max ₹${c.maxInr || 3500})`;
+        return `
+          <tr>
+            <td><strong style="color:var(--cyan);">${code}</strong></td>
+            <td>${c.type.toUpperCase()}</td>
+            <td><strong>${discText}</strong></td>
+            <td>${c.label}</td>
+            <td><button class="btn-danger" onclick="deleteCoupon('${code}')">Delete</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function addNewCoupon(e) {
+      e.preventDefault();
+      const code = document.getElementById('cp-code').value.trim().toUpperCase();
+      const type = document.getElementById('cp-type').value;
+      const val = Number(document.getElementById('cp-value').value);
+      const max = Number(document.getElementById('cp-max').value) || 3500;
+      const label = document.getElementById('cp-label').value.trim();
+
+      const coupons = getCoupons();
+      if (type === 'flat') {
+        coupons[code] = { type: 'flat', valueInr: val, label };
+      } else {
+        coupons[code] = { type: 'percent', percent: val, maxInr: max, label };
+      }
+      saveCoupons(coupons);
+      e.target.reset();
+      refreshAllAdminData();
+    }
+
+    function deleteCoupon(code) {
+      const coupons = getCoupons();
+      delete coupons[code];
+      saveCoupons(coupons);
+      refreshAllAdminData();
+    }
+
+    function renderAlertsTable() {
+      const alerts = JSON.parse(localStorage.getItem('nexaFareAlerts') || '[]');
+      const tbody = document.getElementById('alerts-tbody');
+      if (alerts.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">No WhatsApp fare drop alerts submitted yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = alerts.map((a, idx) => `
+        <tr>
+          <td><strong>${a.route}</strong></td>
+          <td>${a.phone}</td>
+          <td>${a.createdAt || 'Today'}</td>
+          <td><button class="btn-danger" onclick="deleteAlert(${idx})">Remove</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function deleteAlert(idx) {
+      const alerts = JSON.parse(localStorage.getItem('nexaFareAlerts') || '[]');
+      alerts.splice(idx, 1);
+      localStorage.setItem('nexaFareAlerts', JSON.stringify(alerts));
+      refreshAllAdminData();
+    }
+  </script>
+</body>
+</html>
