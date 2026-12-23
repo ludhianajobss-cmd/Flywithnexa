@@ -1,262 +1,5 @@
 // ============================================================================
-// 1. GUARANTEED 3D ROTATING GLOWING EARTH & STARFIELD ENGINE
-// ============================================================================
-(function init3DEarth() {
-  const canvas = document.getElementById('space-canvas');
-  if (!canvas) return;
-
-  // Built-in 2D/3D Canvas Holographic Globe Fallback (works even without WebGL/CDN)
-  function runCanvas2DFallbackGlobe() {
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    let angle = 0;
-    const stars = Array.from({ length: 180 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: Math.random() * 1.5 + 0.4,
-      a: Math.random() * 0.8 + 0.2
-    }));
-
-    function drawFrame() {
-      const w = (canvas.width = window.innerWidth);
-      const h = (canvas.height = window.innerHeight);
-      ctx.clearRect(0, 0, w, h);
-
-      stars.forEach((s) => {
-        ctx.beginPath();
-        ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(216, 236, 255, ${s.a})`;
-        ctx.fill();
-      });
-
-      const radius = Math.min(w, h) * (w < 768 ? 0.42 : 0.36);
-      const cx = w * 0.5;
-      const cy = w < 768 ? h * 0.62 : h * 0.72;
-
-      const halo = ctx.createRadialGradient(cx, cy, radius * 0.85, cx, cy, radius * 1.32);
-      halo.addColorStop(0, 'rgba(0, 212, 255, 0.55)');
-      halo.addColorStop(0.5, 'rgba(27, 126, 255, 0.22)');
-      halo.addColorStop(1, 'rgba(2, 4, 10, 0)');
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius * 1.32, 0, Math.PI * 2);
-      ctx.fillStyle = halo;
-      ctx.fill();
-
-      const sphereGrad = ctx.createRadialGradient(cx - radius * 0.3, cy - radius * 0.3, radius * 0.1, cx, cy, radius);
-      sphereGrad.addColorStop(0, '#1358b8');
-      sphereGrad.addColorStop(0.65, '#072454');
-      sphereGrad.addColorStop(1, '#02091c');
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.fillStyle = sphereGrad;
-      ctx.fill();
-      ctx.clip();
-
-      ctx.strokeStyle = 'rgba(56, 182, 255, 0.35)';
-      ctx.lineWidth = 1.2;
-      for (let i = -3; i <= 3; i++) {
-        const offset = Math.sin(angle + i * 0.55) * radius;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, Math.abs(offset), radius, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      for (let j = -2; j <= 2; j++) {
-        const yOff = (j / 3) * radius;
-        const xHalf = Math.sqrt(Math.max(0, radius * radius - yOff * yOff));
-        ctx.beginPath();
-        ctx.moveTo(cx - xHalf, cy + yOff);
-        ctx.lineTo(cx + xHalf, cy + yOff);
-        ctx.stroke();
-      }
-
-      for (let k = 0; k < 8; k++) {
-        const a = angle * 1.4 + k * 0.9;
-        const hx = cx + Math.sin(a) * radius * 0.72;
-        const hy = cy + Math.cos(k * 1.3) * radius * 0.55;
-        if (Math.cos(a) > 0) {
-          ctx.beginPath();
-          ctx.arc(hx, hy, 3.5, 0, Math.PI * 2);
-          ctx.fillStyle = '#00e1ff';
-          ctx.fill();
-        }
-      }
-      ctx.restore();
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(0, 212, 255, 0.75)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      angle += 0.008;
-      requestAnimationFrame(drawFrame);
-    }
-    drawFrame();
-  }
-
-  if (typeof THREE === 'undefined') {
-    runCanvas2DFallbackGlobe();
-    return;
-  }
-
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  } catch (err) {
-    runCanvas2DFallbackGlobe();
-    return;
-  }
-
-  const scene = new THREE.Scene();
-  const isMobile = window.innerWidth < 768;
-  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-  camera.position.set(0, 0.2, isMobile ? 8.4 : 7.0);
-
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-
-  // Starfield
-  const starGeo = new THREE.BufferGeometry();
-  const starCount = 2400;
-  const starPositions = new Float32Array(starCount * 3);
-  for (let i = 0; i < starCount * 3; i++) {
-    starPositions[i] = (Math.random() - 0.5) * 90;
-  }
-  starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-  const starMat = new THREE.PointsMaterial({ color: 0xd8ecff, size: 0.1, transparent: true, opacity: 0.9 });
-  const stars = new THREE.Points(starGeo, starMat);
-  scene.add(stars);
-
-  // Center Earth higher so it is prominently visible on mobile & desktop
-  const earthGroup = new THREE.Group();
-  earthGroup.position.set(0, isMobile ? -0.95 : -1.65, 0);
-  scene.add(earthGroup);
-
-  function createProceduralEarthTexture() {
-    const texCanvas = document.createElement('canvas');
-    texCanvas.width = 1024;
-    texCanvas.height = 512;
-    const ctx = texCanvas.getContext('2d');
-
-    const oceanGrad = ctx.createLinearGradient(0, 0, 0, 512);
-    oceanGrad.addColorStop(0, '#051a3d');
-    oceanGrad.addColorStop(0.5, '#0b387a');
-    oceanGrad.addColorStop(1, '#051a3d');
-    ctx.fillStyle = oceanGrad;
-    ctx.fillRect(0, 0, 1024, 512);
-
-    ctx.strokeStyle = 'rgba(56, 182, 255, 0.24)';
-    ctx.lineWidth = 1.2;
-    for (let x = 0; x <= 1024; x += 32) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke();
-    }
-    for (let y = 0; y <= 512; y += 32) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1024, y); ctx.stroke();
-    }
-
-    const continents = [
-      [[150,110],[230,95],[275,145],[240,210],[195,220],[165,170]],
-      [[255,255],[305,275],[320,350],[285,425],[260,360]],
-      [[480,105],[565,95],[585,155],[510,175],[475,145]],
-      [[485,195],[570,195],[600,285],[555,380],[510,335],[475,255]],
-      [[590,100],[790,105],[835,195],[750,245],[640,235],[595,165]],
-      [[770,310],[855,310],[865,375],[785,385]]
-    ];
-
-    continents.forEach((poly) => {
-      ctx.beginPath();
-      poly.forEach(([px, py], idx) => idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py));
-      ctx.closePath();
-      ctx.fillStyle = '#1868cf';
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#5ce1ff';
-      ctx.stroke();
-    });
-
-    const hubs = [[240,165],[505,140],[615,215],[675,210],[790,205],[825,175],[545,260]];
-    hubs.forEach(([hx, hy]) => {
-      ctx.beginPath();
-      ctx.arc(hx, hy, 5, 0, Math.PI * 2);
-      ctx.fillStyle = '#00f0ff';
-      ctx.fill();
-    });
-
-    const texture = new THREE.CanvasTexture(texCanvas);
-    texture.needsUpdate = true;
-    return texture;
-  }
-
-  const proceduralTex = createProceduralEarthTexture();
-  const earthGeo = new THREE.SphereGeometry(2.85, 64, 64);
-  const earthMat = new THREE.MeshPhongMaterial({
-    map: proceduralTex,
-    emissive: new THREE.Color(0x0a295c),
-    emissiveIntensity: 0.85,
-    specular: new THREE.Color(0x4db5ff),
-    shininess: 28
-  });
-  const earthMesh = new THREE.Mesh(earthGeo, earthMat);
-  earthGroup.add(earthMesh);
-
-  // Electric Blue Atmospheric Halo
-  const atmosGeo = new THREE.SphereGeometry(3.05, 64, 64);
-  const atmosMat = new THREE.ShaderMaterial({
-    transparent: true,
-    side: THREE.BackSide,
-    blending: THREE.AdditiveBlending,
-    vertexShader: `
-      varying vec3 vNormal;
-      void main() {
-        vNormal = normalize(normalMatrix * normal);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      varying vec3 vNormal;
-      void main() {
-        float intensity = pow(0.7 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.8);
-        gl_FragColor = vec4(0.2, 0.72, 1.0, 1.0) * intensity * 1.7;
-      }
-    `
-  });
-  earthGroup.add(new THREE.Mesh(atmosGeo, atmosMat));
-
-  scene.add(new THREE.AmbientLight(0x3b6ec4, 1.8));
-  const rimLight = new THREE.DirectionalLight(0x80d4ff, 2.8);
-  rimLight.position.set(4, 6, 5);
-  scene.add(rimLight);
-
-  let targetX = 0;
-  let targetY = 0;
-  window.addEventListener('mousemove', (e) => {
-    targetX = (e.clientX / window.innerWidth - 0.5) * 0.3;
-    targetY = (e.clientY / window.innerHeight - 0.5) * 0.2;
-  });
-
-  window.addEventListener('resize', () => {
-    const mobileNow = window.innerWidth < 768;
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.position.z = mobileNow ? 8.4 : 7.0;
-    earthGroup.position.y = mobileNow ? -0.95 : -1.65;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-
-  function animate() {
-    requestAnimationFrame(animate);
-    earthMesh.rotation.y += 0.0022;
-    stars.rotation.y += 0.0003;
-    earthGroup.rotation.x += (targetY - earthGroup.rotation.x) * 0.04;
-    earthGroup.position.x += (targetX - earthGroup.position.x) * 0.04;
-    renderer.render(scene, camera);
-  }
-  animate();
-})();
-
-// ============================================================================
-// 2. MULTI-CURRENCY CONVERTER (INR / AED / USD)
+// 1. MULTI-CURRENCY CONVERTER (INR / AED / USD)
 // ============================================================================
 const CURRENCY_CONFIG = {
   INR: { symbol: '₹', rate: 1, locale: 'en-IN' },
@@ -281,6 +24,67 @@ function changeCurrency(newCurrency) {
     renderFareSummary('passenger-fare-summary');
     renderFareSummary('payment-fare-summary');
   }
+}
+
+// ============================================================================
+// 2. DISCOUNT COUPON CODE ENGINE
+// ============================================================================
+const PROMO_COUPONS = {
+  NEXA1000: { type: 'flat', valueInr: 1000, label: 'Flat ₹1,000 Instant Off' },
+  FLYFIRST: { type: 'percent', percent: 10, maxInr: 3500, label: '10% Welcome Discount (Up to ₹3,500)' },
+  DUBAI15:  { type: 'flat', valueInr: 1500, label: 'Flat ₹1,500 International Route Bonus' }
+};
+
+function calculateDiscountInr(baseInr, couponCode) {
+  if (!couponCode || !PROMO_COUPONS[couponCode]) return 0;
+  const promo = PROMO_COUPONS[couponCode];
+  if (promo.type === 'flat') {
+    return Math.min(baseInr, promo.valueInr);
+  }
+  if (promo.type === 'percent') {
+    const raw = Math.round((baseInr * promo.percent) / 100);
+    return Math.min(raw, promo.maxInr || raw);
+  }
+  return 0;
+}
+
+function applyCouponCode(containerId) {
+  const inputEl = document.getElementById(`${containerId}-coupon-input`);
+  if (!inputEl) return;
+  const code = inputEl.value.trim().toUpperCase();
+
+  if (!code) {
+    bookingState.appliedCoupon = '';
+    bookingState.couponStatusMsg = 'Please enter a coupon code (e.g., NEXA1000).';
+    bookingState.couponValid = false;
+  } else if (PROMO_COUPONS[code]) {
+    bookingState.appliedCoupon = code;
+    bookingState.couponStatusMsg = `✓ Applied ${code}: ${PROMO_COUPONS[code].label}`;
+    bookingState.couponValid = true;
+  } else {
+    bookingState.appliedCoupon = '';
+    bookingState.couponStatusMsg = `✕ Invalid code "${code}". Try NEXA1000, FLYFIRST, or DUBAI15.`;
+    bookingState.couponValid = false;
+  }
+
+  renderFareSummary('passenger-fare-summary');
+  renderFareSummary('payment-fare-summary');
+}
+
+function quickSelectCoupon(code) {
+  bookingState.appliedCoupon = code;
+  bookingState.couponStatusMsg = `✓ Applied ${code}: ${PROMO_COUPONS[code].label}`;
+  bookingState.couponValid = true;
+  renderFareSummary('passenger-fare-summary');
+  renderFareSummary('payment-fare-summary');
+}
+
+function removeCouponCode() {
+  bookingState.appliedCoupon = '';
+  bookingState.couponStatusMsg = '';
+  bookingState.couponValid = false;
+  renderFareSummary('passenger-fare-summary');
+  renderFareSummary('payment-fare-summary');
 }
 
 // ============================================================================
@@ -514,7 +318,7 @@ async function handleGoogleSignIn() {
 }
 
 // ============================================================================
-// 7. DESTINATIONS & MULTI-STEP FLIGHT BOOKING WORKFLOW
+// 7. DESTINATIONS & MULTI-STEP FLIGHT BOOKING WORKFLOW (WITH COUPON SUPPORT)
 // ============================================================================
 const DESTINATIONS = [
   { city: 'Dubai', code: 'DXB', country: 'United Arab Emirates', img: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=800&q=80' },
@@ -559,7 +363,10 @@ let bookingState = {
   cabin: '1 Adult • Economy',
   selectedFlight: null,
   passenger: null,
-  pnr: ''
+  pnr: '',
+  appliedCoupon: '',
+  couponStatusMsg: '',
+  couponValid: false
 };
 
 const SANDBOX_SCHEDULES = [
@@ -620,7 +427,7 @@ function handleFlightSearch(e) {
 
 function renderFlightResultsList() {
   document.getElementById('results-route-heading').textContent = `${bookingState.from} → ${bookingState.to}`;
-  document.getElementById('results-meta-sub').textContent = `Departure: ${bookingState.departDate} • ${bookingState.cabin} • Prices in ${activeCurrency}`;
+  document.getElementById('results-meta-sub').textContent = `Departure: ${bookingState.departDate} • ${bookingState.cabin} • Use code NEXA1000 for instant discount`;
 
   const list = document.getElementById('flight-results-list');
   list.innerHTML = '';
@@ -634,6 +441,7 @@ function renderFlightResultsList() {
         <div>
           <strong>${f.airline}</strong>
           <div class="muted-text" style="font-size:0.8rem;">Flight ${f.id} • ${f.baggage}</div>
+          <div style="font-size:0.72rem;color:#22c55e;margin-top:3px;">🎟 Code NEXA1000 saves ${formatPrice(1000)}</div>
         </div>
       </div>
       <div class="flight-schedule-mid">
@@ -669,18 +477,56 @@ function selectFlight(flight) {
 }
 
 function renderFareSummary(containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
   const f = bookingState.selectedFlight;
   if (!f) return;
+
   const taxes = Math.round(f.baseInr * 0.12);
-  const total = f.baseInr + taxes;
-  document.getElementById(containerId).innerHTML = `
+  const discountInr = calculateDiscountInr(f.baseInr, bookingState.appliedCoupon);
+  const total = Math.max(0, f.baseInr + taxes - discountInr);
+
+  const discountRowHtml = discountInr > 0
+    ? `<div class="summary-row" style="color:#22c55e;">
+         <span>Coupon Discount (${bookingState.appliedCoupon}) <button type="button" onclick="removeCouponCode()" style="background:none;border:none;color:#f87171;font-size:0.72rem;cursor:pointer;margin-left:4px;">[Remove]</button></span>
+         <strong>- ${formatPrice(discountInr)}</strong>
+       </div>`
+    : '';
+
+  const statusColor = bookingState.couponValid ? '#22c55e' : '#f87171';
+  const statusHtml = bookingState.couponStatusMsg
+    ? `<div style="font-size:0.76rem;color:${statusColor};margin-top:6px;">${bookingState.couponStatusMsg}</div>`
+    : '';
+
+  container.innerHTML = `
     <span class="card-eyebrow">FARE BREAKDOWN (${activeCurrency})</span>
-    <h3 style="margin:8px 0 16px;">${bookingState.from} → ${bookingState.to}</h3>
+    <h3 style="margin:8px 0 14px;">${bookingState.from} → ${bookingState.to}</h3>
     <div class="summary-row"><span>Carrier & Flight</span><strong>${f.airline} (${f.id})</strong></div>
     <div class="summary-row"><span>Departure Date</span><strong>${bookingState.departDate}</strong></div>
     <div class="summary-row"><span>Cabin</span><strong>${bookingState.cabin}</strong></div>
     <div class="summary-row"><span>Base Fare</span><span>${formatPrice(f.baseInr)}</span></div>
     <div class="summary-row"><span>Airport Taxes & GST (12%)</span><span>${formatPrice(taxes)}</span></div>
+    ${discountRowHtml}
+
+    <!-- DISCOUNT COUPON SECTION -->
+    <div style="margin:14px 0;padding:12px;border-radius:14px;background:rgba(4,12,30,0.85);border:1px dashed rgba(0,212,255,0.45);">
+      <label style="display:block;font-size:0.68rem;font-weight:700;letter-spacing:0.1em;color:#7eb8ff;margin-bottom:6px;">
+        🎟 HAVE A DISCOUNT COUPON?
+      </label>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="${containerId}-coupon-input" value="${bookingState.appliedCoupon}" placeholder="Enter code (e.g. NEXA1000)" style="flex:1;background:rgba(10,24,54,0.9);border:1px solid rgba(56,182,255,0.4);border-radius:10px;padding:8px 10px;color:#fff;font-size:0.85rem;text-transform:uppercase;outline:none;" />
+        <button type="button" onclick="applyCouponCode('${containerId}')" class="btn-outline-glow" style="padding:8px 14px;border-radius:10px;">
+          APPLY
+        </button>
+      </div>
+      ${statusHtml}
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+        <button type="button" onclick="quickSelectCoupon('NEXA1000')" style="background:rgba(41,151,255,0.16);border:1px solid rgba(56,182,255,0.4);color:#a8d5ff;font-size:0.68rem;padding:3px 8px;border-radius:999px;cursor:pointer;">NEXA1000</button>
+        <button type="button" onclick="quickSelectCoupon('FLYFIRST')" style="background:rgba(41,151,255,0.16);border:1px solid rgba(56,182,255,0.4);color:#a8d5ff;font-size:0.68rem;padding:3px 8px;border-radius:999px;cursor:pointer;">FLYFIRST</button>
+        <button type="button" onclick="quickSelectCoupon('DUBAI15')" style="background:rgba(41,151,255,0.16);border:1px solid rgba(56,182,255,0.4);color:#a8d5ff;font-size:0.68rem;padding:3px 8px;border-radius:999px;cursor:pointer;">DUBAI15</button>
+      </div>
+    </div>
+
     <div class="summary-row" style="border:none;font-size:1.15rem;color:#00d4ff;">
       <strong>Total Payable</strong>
       <strong>${formatPrice(total)}</strong>
@@ -711,7 +557,9 @@ function completeRazorpayOrder() {
     bookingState.pnr = pnr;
     const f = bookingState.selectedFlight;
     const p = bookingState.passenger;
-    const total = f.baseInr + Math.round(f.baseInr * 0.12);
+    const taxes = Math.round(f.baseInr * 0.12);
+    const discountInr = calculateDiscountInr(f.baseInr, bookingState.appliedCoupon);
+    const total = Math.max(0, f.baseInr + taxes - discountInr);
 
     const existing = JSON.parse(localStorage.getItem('nexaBookings') || '[]');
     existing.push({
@@ -726,10 +574,15 @@ function completeRazorpayOrder() {
     });
     localStorage.setItem('nexaBookings', JSON.stringify(existing));
 
+    const couponBadgeHtml = discountInr > 0
+      ? `<div style="margin-top:8px;font-size:0.8rem;color:#22c55e;">✓ Promo Code <strong>${bookingState.appliedCoupon}</strong> saved you ${formatPrice(discountInr)}!</div>`
+      : '';
+
     document.getElementById('confirmation-content').innerHTML = `
       <span class="hero-badge"><span class="pulse-dot"></span> BOOKING CONFIRMED • E-TICKET DISPATCHED</span>
       <h2 style="font-size:1.8rem;margin:10px 0;">Your Flight is Confirmed!</h2>
       <p class="muted-text">An official PDF e-ticket has been emailed to <strong>${p.email}</strong> (24/7 Support: support@flywithnexa.online).</p>
+      ${couponBadgeHtml}
 
       <div class="eticket-box">
         <div class="flight-meta-grid">
