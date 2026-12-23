@@ -1,1 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLYWITHNEXA — Discover and Book Flights Worldwide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Three.js for 3D Rotating Earth & Starfield -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+  <!-- 3D SPACE & GLOWING EARTH CANVAS -->
+  <canvas id="space-canvas"></canvas>
+  <div class="atmospheric-vignette"></div>
+
+  <!-- STICKY FLOATING TOP NAVIGATION -->
+  <header class="navbar-wrapper">
+    <nav class="navbar glass-panel">
+      <a href="#home" class="brand-logo" onclick="navigateTo('home')">
+        <span class="logo-icon">✦</span>
+        <span class="logo-text">FLYWITH<span class="text-electric">NEXA</span></span>
+      </a>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#home" class="active" onclick="navigateTo('home')">Flights</a></li>
+        <li><a href="#destinations" onclick="scrollToSection('destinations')">Hotels</a></li>
+        <li><a href="#destinations" onclick="scrollToSection('destinations')">Packages</a></li>
+        <li><a href="#destinations" onclick="scrollToSection('destinations')">Deals</a></li>
+        <li><a href="#architecture" onclick="scrollToSection('architecture')">About</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="btn-ghost" onclick="openAuthModal('login')">Login</button>
+        <button class="btn-outline-glow" onclick="openAuthModal('signup')">Sign Up Free</button>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu">☰</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- VIEW 1: LANDING HERO + DESTINATIONS -->
+  <main id="view-home" class="view-section active-view">
+    <section class="hero-container">
+      
+      <!-- CENTER HERO HEADING -->
+      <div class="hero-header">
+        <div class="hero-badge">
+          <span class="pulse-dot"></span> BEST FARES GUARANTEED
+        </div>
+        <h1 class="hero-title">
+          Discover and Book<br />
+          Flights <span class="text-gradient-blue">Worldwide</span>
+        </h1>
+        <p class="hero-subtitle">
+          Find the best destinations and book flights in seconds with real-time prices.
+        </p>
+        <button class="btn-primary-glow hero-cta" onclick="focusSearchPanel()">
+          BUY TICKET NOW
+        </button>
+      </div>
+
+      <!-- HERO INTERACTIVE STAGE (LEFT CARDS + EARTH SPACE + RIGHT BOOKING PANEL) -->
+      <div class="hero-stage">
+        
+        <!-- LEFT FLOATING FLIGHT CARDS -->
+        <div class="left-cards-column">
+          
+          <!-- CARD ONE: INTERNATIONAL FLIGHT ROUTES -->
+          <div class="glass-card floating-card-1">
+            <div class="card-header-row">
+              <span class="card-eyebrow">INTERNATIONAL FLIGHT ROUTES</span>
+              <span class="demo-pill" title="Sample visual layout">SAMPLE DEMO</span>
+            </div>
+
+            <div class="route-item">
+              <div class="route-endpoint">
+                <span class="iata-code">LOS</span>
+                <span class="city-name">Lagos</span>
+                <span class="dep-time">08:45 UTC</span>
+              </div>
+              <div class="route-arc">
+                <span class="arc-line"></span>
+                <span class="plane-glyph">✈</span>
+                <span class="stop-tag">1 Stop (DXB)</span>
+              </div>
+              <div class="route-endpoint align-right">
+                <span class="iata-code">NYC</span>
+                <span class="city-name">New York</span>
+                <span class="dep-time">19:20 EST</span>
+              </div>
+            </div>
+
+            <div class="card-divider"></div>
+
+            <div class="route-item">
+              <div class="route-endpoint">
+                <span class="iata-code">PVG</span>
+                <span class="city-name">Shanghai</span>
+                <span class="dep-time">14:10 CST</span>
+              </div>
+              <div class="route-arc">
+                <span class="arc-line"></span>
+                <span class="plane-glyph">✈</span>
+                <span class="stop-tag">Direct</span>
+              </div>
+              <div class="route-endpoint align-right">
+                <span class="iata-code">HKG</span>
+                <span class="city-name">Hong Kong</span>
+                <span class="dep-time">16:55 HKT</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD TWO: FLIGHT INFORMATION -->
+          <div class="glass-card floating-card-2">
+            <div class="card-header-row">
+              <span class="card-eyebrow">FLIGHT INFORMATION</span>
+              <span class="status-badge">ON SCHEDULE • DEMO</span>
+            </div>
+
+            <div class="flight-meta-grid">
+              <div>
+                <span class="meta-label">FLIGHT NO.</span>
+                <span class="meta-value text-electric">NX-408</span>
+              </div>
+              <div>
+                <span class="meta-label">CORRIDOR</span>
+                <span class="meta-value">DEL → DXB</span>
+              </div>
+              <div>
+                <span class="meta-label">AIRCRAFT</span>
+                <span class="meta-value">B787-9</span>
+              </div>
+            </div>
+
+            <div class="route-progress-visual">
+              <span>DEL (21:30)</span>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 68%;"></div>
+                <span class="progress-plane" style="left: 68%;">✈</span>
+              </div>
+              <span>DXB (23:55)</span>
+            </div>
+
+            <div class="capacity-box">
+              <div class="capacity-header">
+                <span class="meta-label">CABIN CAPACITY (SAMPLE)</span>
+                <span class="meta-label">84% ALLOCATED</span>
+              </div>
+              <div class="capacity-bar">
+                <div class="capacity-fill" style="width: 84%;"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- CENTER SPACER FOR 3D GLOWING EARTH -->
+        <div class="earth-focal-zone" aria-hidden="true"></div>
+
+        <!-- RIGHT FLOATING BOOKING PANEL + SIDE ICONS -->
+        <div class="right-booking-wrapper">
+          
+          <!-- FLOATING SIDE ICONS -->
+          <div class="floating-side-icons">
+            <button class="side-icon-btn active" title="Flights" onclick="navigateTo('home')">✈</button>
+            <button class="side-icon-btn" title="Hotels" onclick="scrollToSection('destinations')">🏨</button>
+            <button class="side-icon-btn" title="Explore" onclick="scrollToSection('destinations')">🌐</button>
+            <button class="side-icon-btn" title="API & Settings" onclick="scrollToSection('architecture')">⚙</button>
+          </div>
+
+          <!-- GLASSMORPHISM FLIGHT BOOKING PANEL -->
+          <div class="booking-panel glass-card" id="booking-panel">
+            <div class="trip-tabs">
+              <button type="button" class="trip-tab active" data-trip="round" onclick="selectTripType(this, 'round')">ROUND TRIP</button>
+              <button type="button" class="trip-tab" data-trip="oneway" onclick="selectTripType(this, 'oneway')">ONE WAY</button>
+              <button type="button" class="trip-tab" data-trip="multi" onclick="selectTripType(this, 'multi')">MULTI-CITY</button>
+            </div>
+
+            <form id="flight-search-form" onsubmit="handleFlightSearch(event)">
+              <div class="route-inputs-group">
+                <div class="input-box">
+                  <label for="from-input">FROM</label>
+                  <input type="text" id="from-input" value="New Delhi (DEL)" placeholder="City or Airport" required />
+                </div>
+
+                <button type="button" class="swap-btn" onclick="swapAirports()" title="Swap Departure & Arrival">
+                  ⇅
+                </button>
+
+                <div class="input-box">
+                  <label for="to-input">TO</label>
+                  <input type="text" id="to-input" value="Dubai (DXB)" placeholder="City or Airport" required />
+                </div>
+              </div>
+
+              <div class="dates-grid">
+                <div class="input-box">
+                  <label for="depart-date">DEPARTURE</label>
+                  <input type="date" id="depart-date" required />
+                </div>
+                <div class="input-box" id="return-date-box">
+                  <label for="return-date">RETURN</label>
+                  <input type="date" id="return-date" />
+                </div>
+              </div>
+
+              <div class="input-box">
+                <label for="cabin-select">PASSENGERS & CABIN CLASS</label>
+                <select id="cabin-select">
+                  <option value="1 Adult • Economy">1 Adult • Economy</option>
+                  <option value="2 Adults • Economy">2 Adults • Economy</option>
+                  <option value="1 Adult • Business Class">1 Adult • Business Class</option>
+                  <option value="2 Adults • First Class">2 Adults • First Class</option>
+                </select>
+              </div>
+
+              <label class="terms-checkbox">
+                <input type="checkbox" id="terms-check" checked required />
+                <span>I agree to FlyWithNexa <a href="#terms">Terms & Conditions</a> and live fare verification rules.</span>
+              </label>
+
+              <button type="submit" class="btn-search-glow">
+                SEARCH FLIGHTS
+              </button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- POPULAR DESTINATIONS SECTION -->
+    <section id="destinations" class="destinations-section">
+      <div class="section-header">
+        <span class="card-eyebrow">GLOBAL NETWORK</span>
+        <h2>EXPLORE POPULAR DESTINATIONS</h2>
+        <p>Select any destination to pre-fill your flight route. Live fares are fetched upon search.</p>
+      </div>
+
+      <div class="destinations-grid" id="destinations-grid">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- ENTERPRISE API & PAYMENT READINESS SECTION -->
+    <section id="architecture" class="architecture-section">
+      <div class="glass-card architecture-banner">
+        <div>
+          <span class="card-eyebrow">NEXT-GEN AVIATION ENGINE</span>
+          <h3>Live GDS/NDC Ticketing & Razorpay INR Infrastructure</h3>
+          <p>
+            Engineered for real-time Amadeus/Duffel flight inventory, automated fare revalidation, instant PNR issuance, Razorpay INR checkout, and automated PDF e-ticket dispatch.
+          </p>
+        </div>
+        <div class="tech-pills">
+          <span class="tech-pill">Amadeus / Duffel API Ready</span>
+          <span class="tech-pill">Live Fare Revalidation</span>
+          <span class="tech-pill">Razorpay INR Gateway</span>
+          <span class="tech-pill">Instant E-Ticket PDF</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- VIEW 2: FLIGHT SEARCH RESULTS -->
+  <section id="view-results" class="view-section hidden-view">
+    <div class="journey-container">
+      <div class="results-topbar glass-panel">
+        <div>
+          <button class="btn-back" onclick="navigateTo('home')">← Modify Search</button>
+          <h2 id="results-route-heading">DEL → DXB</h2>
+          <p id="results-meta-sub" class="muted-text">Showing verified schedule options • Fares in INR (₹)</p>
+        </div>
+        <div class="api-notice-badge">
+          <span class="pulse-dot"></span> API Sandbox Mode — Connect Amadeus/Duffel Keys for Live Production Inventory
+        </div>
+      </div>
+
+      <div class="flight-results-list" id="flight-results-list">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: PASSENGER DETAILS & FARE REVIEW -->
+  <section id="view-passenger" class="view-section hidden-view">
+    <div class="journey-container two-col-checkout">
+      <div class="glass-card checkout-form-card">
+        <button class="btn-back" onclick="navigateTo('results')">← Back to Flights</button>
+        <h2>Passenger Details</h2>
+        <p class="muted-text">Enter details exactly as they appear on your government passport.</p>
+
+        <form id="passenger-form" onsubmit="proceedToPayment(event)">
+          <div class="form-row-2">
+            <div class="input-box">
+              <label>FIRST & MIDDLE NAME</label>
+              <input type="text" id="pax-first" placeholder="e.g., Aarav" required />
+            </div>
+            <div class="input-box">
+              <label>LAST NAME</label>
+              <input type="text" id="pax-last" placeholder="e.g., Sharma" required />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="input-box">
+              <label>EMAIL ADDRESS (FOR E-TICKET)</label>
+              <input type="email" id="pax-email" placeholder="traveler@domain.com" required />
+            </div>
+            <div class="input-box">
+              <label>MOBILE NUMBER (+91)</label>
+              <input type="tel" id="pax-phone" placeholder="+91 98765 43210" required />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="input-box">
+              <label>PASSPORT NUMBER</label>
+              <input type="text" id="pax-passport" placeholder="Z4829104" required />
+            </div>
+            <div class="input-box">
+              <label>NATIONALITY</label>
+              <input type="text" id="pax-nationality" value="Indian" required />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-search-glow">CONTINUE TO RAZORPAY CHECKOUT →</button>
+        </form>
+      </div>
+
+      <aside class="glass-card fare-summary-card" id="passenger-fare-summary">
+        <!-- Populated via JS -->
+      </aside>
+    </div>
+  </section>
+
+  <!-- VIEW 4: RAZORPAY PAYMENT GATEWAY -->
+  <section id="view-payment" class="view-section hidden-view">
+    <div class="journey-container two-col-checkout">
+      <div class="glass-card checkout-form-card">
+        <button class="btn-back" onclick="navigateTo('passenger')">← Back to Passenger Details</button>
+        <div class="razorpay-header">
+          <h2>Secure Payment Gateway</h2>
+          <span class="razorpay-badge">RAZORPAY INR SECURED</span>
+        </div>
+        <p class="muted-text">Fare revalidated. Complete payment to issue your airline PNR and e-ticket.</p>
+
+        <div class="payment-methods">
+          <label class="pay-option active">
+            <input type="radio" name="paymethod" checked />
+            <div>
+              <strong>UPI (GPay, PhonePe, Paytm, BHIM)</strong>
+              <span>Instant zero-fee settlement in INR</span>
+            </div>
+          </label>
+          <label class="pay-option">
+            <input type="radio" name="paymethod" />
+            <div>
+              <strong>Credit / Debit Cards</strong>
+              <span>Visa, Mastercard, RuPay, American Express</span>
+            </div>
+          </label>
+          <label class="pay-option">
+            <input type="radio" name="paymethod" />
+            <div>
+              <strong>Net Banking</strong>
+              <span>All major Indian banks supported</span>
+            </div>
+          </label>
+        </div>
+
+        <button class="btn-search-glow" id="pay-now-btn" onclick="completeRazorpayOrder()">
+          PAY SECURELY WITH RAZORPAY
+        </button>
+      </div>
+
+      <aside class="glass-card fare-summary-card" id="payment-fare-summary">
+        <!-- Populated via JS -->
+      </aside>
+    </div>
+  </section>
+
+  <!-- VIEW 5: BOOKING CONFIRMATION & E-TICKET -->
+  <section id="view-confirmation" class="view-section hidden-view">
+    <div class="journey-container">
+      <div class="glass-card confirmation-card" id="confirmation-content">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <p>© 2026 FLYWITHNEXA (flywithnexa.online) — Futuristic International Airline Booking Technology Platform.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
 
