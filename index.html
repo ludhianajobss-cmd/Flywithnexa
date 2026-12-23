@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 
   <!-- Dual-CDN Three.js -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -132,7 +132,7 @@
 </head>
 <body>
 
-  <!-- 3D SPACE & INTERACTIVE GLOWING EARTH CANVAS -->
+  <!-- 3D SPACE, INTERACTIVE GLOWING EARTH & SCROLL-DRIVEN JET CANVAS -->
   <canvas id="space-canvas"></canvas>
   <div class="atmospheric-vignette"></div>
 
@@ -185,7 +185,7 @@
           Flights <span class="text-gradient-blue">Worldwide</span>
         </h1>
         <p class="hero-subtitle">
-          Tap any glowing destination on the 3D Earth or select a corridor below to preview instant fares and book in seconds.
+          Tap any glowing destination on the 3D Earth or scroll to launch the 3D jet across global flight corridors.
         </p>
         <div class="hero-cta-row">
           <button class="btn-primary-glow hero-cta" onclick="focusSearchPanel()">
@@ -421,9 +421,9 @@
         </div>
         <div class="tech-pills">
           <span class="tech-pill">Interactive 3D Flight Arcs</span>
+          <span class="tech-pill">Scroll-Driven 3D Jet</span>
           <span class="tech-pill">INR / AED / USD Switcher</span>
           <span class="tech-pill">PNR & Web Check-In</span>
-          <span class="tech-pill">WhatsApp Fare Alerts</span>
           <span class="tech-pill">iOS & Android PWA App</span>
         </div>
       </div>
@@ -653,7 +653,7 @@
     </div>
   </footer>
 
-  <!-- INTERACTIVE 3D FLIGHT ROUTE ARCS & EARTH ENGINE -->
+  <!-- INTERACTIVE 3D FLIGHT ROUTE ARCS, EARTH & SCROLL-DRIVEN U-TURN JET -->
   <script>
     const GLOBE_ROUTES = {
       DXB: { city: 'Dubai', code: 'DXB', lat: 25.2048, lng: 55.2708, duration: '3h 30m', stops: 'Non-stop', baseInr: 18450, arrTime: 'DXB (23:55)', targetRotY: -2.45 },
@@ -717,14 +717,13 @@
       }
     }
 
-    (function initInteractive3DEarth() {
+    (function initInteractive3DEarthAndScrollJet() {
       const canvas = document.getElementById('space-canvas');
       if (!canvas) return;
 
       function start2DFallback() {
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
-        let rot = 0;
         const stars = Array.from({ length: 160 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.5 + 0.5, a: Math.random() * 0.8 + 0.2 }));
         function render2D() {
           const w = (canvas.width = window.innerWidth);
@@ -743,7 +742,6 @@
           ctx.beginPath(); ctx.arc(cx, cy, radius * 1.35, 0, Math.PI * 2); ctx.fillStyle = halo; ctx.fill();
           ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fillStyle = '#082b60'; ctx.fill();
           ctx.strokeStyle = 'rgba(0, 225, 255, 0.85)'; ctx.lineWidth = 2; ctx.stroke();
-          rot += 0.008;
           requestAnimationFrame(render2D);
         }
         render2D();
@@ -825,6 +823,115 @@
       });
       earthGroup.add(new THREE.Mesh(new THREE.SphereGeometry(3.12, 64, 64), atmosMat));
 
+      // ======================================================================
+      // BUILD 3D FUTURISTIC AIRLINER JET (ORBITS ON SCROLL + U-TURN ON SCROLL UP)
+      // ======================================================================
+      const jetGroup = new THREE.Group();
+
+      const bodyGeo = new THREE.ConeGeometry(0.11, 0.78, 16);
+      bodyGeo.rotateX(Math.PI / 2);
+      const bodyMat = new THREE.MeshPhongMaterial({
+        color: 0xffffff,
+        emissive: 0x1b7eff,
+        emissiveIntensity: 0.35,
+        shininess: 90
+      });
+      jetGroup.add(new THREE.Mesh(bodyGeo, bodyMat));
+
+      const cockpitGeo = new THREE.SphereGeometry(0.065, 12, 12);
+      cockpitGeo.scale(0.85, 0.65, 1.8);
+      const cockpit = new THREE.Mesh(cockpitGeo, new THREE.MeshBasicMaterial({ color: 0x00f0ff }));
+      cockpit.position.set(0, 0.055, 0.14);
+      jetGroup.add(cockpit);
+
+      const wingShape = new THREE.Shape();
+      wingShape.moveTo(0, 0.15);
+      wingShape.lineTo(0.62, -0.22);
+      wingShape.lineTo(0.58, -0.32);
+      wingShape.lineTo(0, -0.12);
+      wingShape.lineTo(-0.58, -0.32);
+      wingShape.lineTo(-0.62, -0.22);
+      wingShape.closePath();
+
+      const wingGeo = new THREE.ExtrudeGeometry(wingShape, { depth: 0.018, bevelEnabled: false });
+      wingGeo.rotateX(Math.PI / 2);
+      const wingMat = new THREE.MeshPhongMaterial({
+        color: 0xd8ecff,
+        emissive: 0x0088ff,
+        emissiveIntensity: 0.4,
+        side: THREE.DoubleSide
+      });
+      const wings = new THREE.Mesh(wingGeo, wingMat);
+      wings.position.set(0, 0, -0.02);
+      jetGroup.add(wings);
+
+      const tailFin = new THREE.Mesh(
+        new THREE.BoxGeometry(0.02, 0.22, 0.18),
+        new THREE.MeshBasicMaterial({ color: 0x00d4ff })
+      );
+      tailFin.position.set(0, 0.11, -0.28);
+      tailFin.rotation.x = -0.35;
+      jetGroup.add(tailFin);
+
+      const thrusterGeo = new THREE.SphereGeometry(0.045, 10, 10);
+      const thrusterMat = new THREE.MeshBasicMaterial({ color: 0x00ffff });
+      const leftThruster = new THREE.Mesh(thrusterGeo, thrusterMat);
+      leftThruster.position.set(-0.14, -0.01, -0.36);
+      const rightThruster = new THREE.Mesh(thrusterGeo, thrusterMat);
+      rightThruster.position.set(0.14, -0.01, -0.36);
+      jetGroup.add(leftThruster, rightThruster);
+
+      // Glowing Contrail Ribbon behind the Jet
+      const trailMaxPoints = 38;
+      const trailPositions = new Float32Array(trailMaxPoints * 3);
+      const trailGeo = new THREE.BufferGeometry();
+      trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
+      const trailLine = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.85 }));
+      scene.add(trailLine);
+
+      jetGroup.scale.setScalar(isMobile ? 0.85 : 1.05);
+      scene.add(jetGroup);
+
+      // Scroll Physics State for Orbit + Crazy U-Turn
+      let lastScrollY = window.scrollY || 0;
+      let targetScrollProgress = 0;
+      let smoothScrollProgress = 0;
+      let flightDirection = 1;
+      let uTurnRollSpin = 0;
+
+      window.addEventListener('scroll', () => {
+        const currentY = window.scrollY || 0;
+        const delta = currentY - lastScrollY;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        targetScrollProgress = Math.min(1, Math.max(0, currentY / maxScroll));
+
+        if (delta > 2 && flightDirection !== 1) {
+          flightDirection = 1;
+          uTurnRollSpin += Math.PI * 2;
+        } else if (delta < -2 && flightDirection !== -1) {
+          flightDirection = -1;
+          uTurnRollSpin -= Math.PI * 2;
+        }
+        lastScrollY = currentY;
+      }, { passive: true });
+
+      function getOrbitPosition(progress) {
+        const orbitRadius = isMobile ? 3.55 : 3.85;
+        const angle = -0.55 + progress * Math.PI * 2.15;
+        const baseCenterY = isMobile ? -0.65 : -1.55;
+        const x = Math.sin(angle) * orbitRadius;
+        const z = Math.cos(angle) * orbitRadius + 0.55;
+        const y = baseCenterY + Math.cos(angle * 0.85) * (isMobile ? 1.55 : 1.85);
+        return new THREE.Vector3(x, y, z);
+      }
+
+      const initialPos = getOrbitPosition(0);
+      for (let i = 0; i < trailMaxPoints; i++) {
+        trailPositions[i * 3] = initialPos.x;
+        trailPositions[i * 3 + 1] = initialPos.y;
+        trailPositions[i * 3 + 2] = initialPos.z;
+      }
+
       // Convert Lat/Lng to 3D Vector on Sphere
       function latLngToVec3(lat, lng, radius) {
         const phi = (90 - lat) * (Math.PI / 180);
@@ -858,7 +965,6 @@
         earthGroup.add(pinMesh);
         clickablePins.push(pinMesh);
 
-        // Outer Glow Ring around each pin
         const ringMesh = new THREE.Mesh(
           new THREE.RingGeometry(0.11, 0.16, 24),
           new THREE.MeshBasicMaterial({ color: 0x38b6ff, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
@@ -868,7 +974,6 @@
         earthGroup.add(ringMesh);
       });
 
-      // Build Glowing Flight Arc between DEL and Destination
       function buildFlightArc(destCode) {
         if (activeArcLine) earthGroup.remove(activeArcLine);
         if (activePulseDot) earthGroup.remove(activePulseDot);
@@ -905,11 +1010,9 @@
         }
       };
 
-      // Initial Default Arc: DEL -> DXB
       buildFlightArc('DXB');
       updateGlobeExplorerUI('DXB');
 
-      // Raycaster for Tapping Pins Directly on 3D Globe
       const raycaster = new THREE.Raycaster();
       const pointer = new THREE.Vector2();
       canvas.addEventListener('pointerdown', (e) => {
@@ -937,18 +1040,50 @@
       });
 
       let arcProgress = 0;
+      let idleHover = 0;
+
       function animate() {
         requestAnimationFrame(animate);
-        // Smoothly rotate globe toward selected destination + gentle ambient drift
+        idleHover += 0.03;
+
+        // 1. Rotate Earth smoothly toward selected hub
         targetGlobeRotY += 0.0008;
         earthGroup.rotation.y += (targetGlobeRotY - earthGroup.rotation.y) * 0.04;
         stars.rotation.y += 0.00025;
 
+        // 2. Pulse route dot along selected 3D arc
         if (activeArcCurve && activePulseDot) {
           arcProgress = (arcProgress + 0.008) % 1;
           const pt = activeArcCurve.getPoint(arcProgress);
           activePulseDot.position.copy(pt);
         }
+
+        // 3. Scroll-Driven 3D Jet Orbit + Crazy U-Turn Maneuver
+        smoothScrollProgress += (targetScrollProgress - smoothScrollProgress) * 0.075;
+        const jetPos = getOrbitPosition(smoothScrollProgress);
+        jetPos.y += Math.sin(idleHover) * 0.06;
+
+        const aheadPos = getOrbitPosition(smoothScrollProgress + 0.015 * flightDirection);
+        jetGroup.position.copy(jetPos);
+        jetGroup.lookAt(aheadPos);
+
+        uTurnRollSpin *= 0.90;
+        const turnBank = (aheadPos.x - jetPos.x) * 1.8 + uTurnRollSpin;
+        jetGroup.rotateZ(turnBank);
+
+        const speedBoost = 1 + Math.abs(targetScrollProgress - smoothScrollProgress) * 14;
+        leftThruster.scale.setScalar(speedBoost);
+        rightThruster.scale.setScalar(speedBoost);
+
+        for (let i = trailMaxPoints - 1; i > 0; i--) {
+          trailPositions[i * 3] = trailPositions[(i - 1) * 3];
+          trailPositions[i * 3 + 1] = trailPositions[(i - 1) * 3 + 1];
+          trailPositions[i * 3 + 2] = trailPositions[(i - 1) * 3 + 2];
+        }
+        trailPositions[0] = jetPos.x;
+        trailPositions[1] = jetPos.y;
+        trailPositions[2] = jetPos.z;
+        trailGeo.attributes.position.needsUpdate = true;
 
         renderer.render(scene, camera);
       }
@@ -956,6 +1091,6 @@
     })();
   </script>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
