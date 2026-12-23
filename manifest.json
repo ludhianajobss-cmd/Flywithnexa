@@ -1,0 +1,22 @@
+{
+  "name": "FLYWITHNEXA — Global Flight Booking",
+  "short_name": "FlyWithNexa",
+  "description": "Discover and book flights worldwide with real-time prices.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#02040a",
+  "theme_color": "#060d1f",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3125/3125713.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3125/3125713.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
