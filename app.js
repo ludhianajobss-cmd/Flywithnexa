@@ -1,49 +1,133 @@
 // ============================================================================
-// 1. THREE.JS 3D REALISTIC GLOWING EARTH & STARFIELD ENGINE
+// 1. THREE.JS 3D REALISTIC GLOWING EARTH & STARFIELD ENGINE (SELF-CONTAINED)
 // ============================================================================
 (function init3DEarth() {
   const canvas = document.getElementById('space-canvas');
-  if (!canvas || typeof THREE === 'undefined') return;
+  if (!canvas) return;
+
+  function activateCssFallbackGlobe() {
+    canvas.style.background = `
+      radial-gradient(circle at 50% 108%, rgba(0, 212, 255, 0.55) 0%, rgba(27, 126, 255, 0.35) 26%, rgba(4, 15, 42, 0.9) 48%, #02040a 72%)
+    `;
+  }
+
+  if (typeof THREE === 'undefined') {
+    activateCssFallbackGlobe();
+    return;
+  }
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch (err) {
+    activateCssFallbackGlobe();
+    return;
+  }
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-  camera.position.set(0, 0.6, 7.2);
+  camera.position.set(0, 0.55, 7.2);
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
+  // Starfield
   const starGeo = new THREE.BufferGeometry();
-  const starCount = 2800;
+  const starCount = 2600;
   const starPositions = new Float32Array(starCount * 3);
   for (let i = 0; i < starCount * 3; i++) {
     starPositions[i] = (Math.random() - 0.5) * 90;
   }
   starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-  const starMat = new THREE.PointsMaterial({ color: 0xd8ecff, size: 0.08, transparent: true, opacity: 0.85 });
+  const starMat = new THREE.PointsMaterial({ color: 0xd8ecff, size: 0.09, transparent: true, opacity: 0.9 });
   const stars = new THREE.Points(starGeo, starMat);
   scene.add(stars);
 
+  // Earth Group centered at bottom of hero stage
   const earthGroup = new THREE.Group();
-  earthGroup.position.set(0, -2.35, 0);
+  earthGroup.position.set(0, -2.3, 0);
   scene.add(earthGroup);
 
-  const loader = new THREE.TextureLoader();
-  loader.setCrossOrigin('anonymous');
-  const earthTex = loader.load('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg');
-  const bumpTex = loader.load('https://unpkg.com/three-globe/example/img/earth-topology.png');
+  // Built-in Procedural Earth Texture (Zero external CDN failure)
+  function createProceduralEarthTexture() {
+    const texCanvas = document.createElement('canvas');
+    texCanvas.width = 1024;
+    texCanvas.height = 512;
+    const ctx = texCanvas.getContext('2d');
 
+    const oceanGrad = ctx.createLinearGradient(0, 0, 0, 512);
+    oceanGrad.addColorStop(0, '#041430');
+    oceanGrad.addColorStop(0.5, '#082b60');
+    oceanGrad.addColorStop(1, '#041430');
+    ctx.fillStyle = oceanGrad;
+    ctx.fillRect(0, 0, 1024, 512);
+
+    ctx.strokeStyle = 'rgba(41, 151, 255, 0.18)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= 1024; x += 32) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke();
+    }
+    for (let y = 0; y <= 512; y += 32) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1024, y); ctx.stroke();
+    }
+
+    const continents = [
+      [[150,110],[230,95],[275,145],[240,210],[195,220],[165,170]],
+      [[255,255],[305,275],[320,350],[285,425],[260,360]],
+      [[480,105],[565,95],[585,155],[510,175],[475,145]],
+      [[485,195],[570,195],[600,285],[555,380],[510,335],[475,255]],
+      [[590,100],[790,105],[835,195],[750,245],[640,235],[595,165]],
+      [[770,310],[855,310],[865,375],[785,385]]
+    ];
+
+    continents.forEach((poly) => {
+      ctx.beginPath();
+      poly.forEach(([px, py], idx) => idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py));
+      ctx.closePath();
+      ctx.fillStyle = '#1155ad';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#38b6ff';
+      ctx.stroke();
+    });
+
+    const hubs = [[240,165],[505,140],[615,215],[675,210],[790,205],[825,175],[545,260]];
+    hubs.forEach(([hx, hy]) => {
+      ctx.beginPath();
+      ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#00e1ff';
+      ctx.fill();
+    });
+
+    const texture = new THREE.CanvasTexture(texCanvas);
+    texture.needsUpdate = true;
+    return texture;
+  }
+
+  const proceduralTex = createProceduralEarthTexture();
   const earthGeo = new THREE.SphereGeometry(3.2, 64, 64);
   const earthMat = new THREE.MeshPhongMaterial({
-    map: earthTex,
-    bumpMap: bumpTex,
-    bumpScale: 0.05,
-    specular: new THREE.Color(0x2997ff),
-    shininess: 18
+    map: proceduralTex,
+    emissive: new THREE.Color(0x071e45),
+    emissiveIntensity: 0.7,
+    specular: new THREE.Color(0x38b6ff),
+    shininess: 24
   });
   const earthMesh = new THREE.Mesh(earthGeo, earthMat);
   earthGroup.add(earthMesh);
 
+  // Try upgrading to satellite texture if network allows
+  const loader = new THREE.TextureLoader();
+  loader.setCrossOrigin('anonymous');
+  loader.load(
+    'https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg',
+    (satTex) => {
+      earthMat.map = satTex;
+      earthMat.needsUpdate = true;
+    }
+  );
+
+  // Electric Blue Atmospheric Glow Halo
   const atmosGeo = new THREE.SphereGeometry(3.38, 64, 64);
   const atmosMat = new THREE.ShaderMaterial({
     transparent: true,
@@ -59,15 +143,15 @@
     fragmentShader: `
       varying vec3 vNormal;
       void main() {
-        float intensity = pow(0.68 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.2);
-        gl_FragColor = vec4(0.16, 0.62, 1.0, 1.0) * intensity * 1.45;
+        float intensity = pow(0.68 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.0);
+        gl_FragColor = vec4(0.18, 0.65, 1.0, 1.0) * intensity * 1.55;
       }
     `
   });
   earthGroup.add(new THREE.Mesh(atmosGeo, atmosMat));
 
-  scene.add(new THREE.AmbientLight(0x162d59, 1.3));
-  const rimLight = new THREE.DirectionalLight(0x4db5ff, 2.4);
+  scene.add(new THREE.AmbientLight(0x2a5298, 1.6));
+  const rimLight = new THREE.DirectionalLight(0x66c2ff, 2.6);
   rimLight.position.set(4, 6, 5);
   scene.add(rimLight);
 
@@ -86,7 +170,7 @@
 
   function animate() {
     requestAnimationFrame(animate);
-    earthMesh.rotation.y += 0.0014;
+    earthMesh.rotation.y += 0.0018;
     stars.rotation.y += 0.00025;
     earthGroup.rotation.x += (targetY - earthGroup.rotation.x) * 0.04;
     earthGroup.position.x += (targetX - earthGroup.position.x) * 0.04;
